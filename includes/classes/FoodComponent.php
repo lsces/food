@@ -203,6 +203,18 @@ class FoodComponent extends LibertyContent {
 	}
 
 	/**
+	 * The "counted as" note on a component's weight/volume row (its WT or VOL row's `xkey_ext`), or '' when
+	 * the component is not counted. A note IS the flag: a component with one can be entered and shown as a
+	 * count of whole units ("2 portions per pack", "Ready Meal"; `item` where there is nothing better to say),
+	 * one without is tracked by weight/volume only. This replaced the component-level `SGL` row (2026-10).
+	 *
+	 * @param array|null $pBaseRow  the row LibertyContent::lookupXrefByItem( $id, ['WT','VOL'], 'foodcomponent' ) returned
+	 */
+	public static function countNote( ?array $pBaseRow ): string {
+		return trim( (string)( $pBaseRow['xkey_ext'] ?? '' ) );
+	}
+
+	/**
 	 * @param  array $pParamHash  Must contain 'content_id'; used to build the URL.
 	 * @return string
 	 */

@@ -137,7 +137,7 @@
 			// in the other) doesn't need cross-checking which category a component was
 			// tagged with. Falls back to "Count" if SGL is flagged but no note has been
 			// added yet.
-			$qtyMode.append($('<option>').val('sgl').text(sglNote || 'Count'));
+			$qtyMode.append($('<option>').val('sgl').text(sglNote ? '\u00d7 ' + sglNote : 'Count'));
 		}
 		$qtyMode.append($('<option>').val('base').text(unitLabel));
 	}

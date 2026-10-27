@@ -101,9 +101,8 @@ if( !empty( $_REQUEST['remove_xref_id'] ) ) {
 			$errors['add'] = KernelTools::tra( 'Quantity must be a positive number — this component has no declared weight/volume to default from.' );
 		} else {
 			if( $mode === 'sgl' ) {
-				$hasSgl = LibertyContent::lookupXrefByItem( $compId, 'SGL', 'foodcomponent' ) !== null;
-				if( !$hasSgl ) {
-					$errors['add'] = KernelTools::tra( 'This component is not flagged for count-based (SGL) tracking.' );
+				if( FoodComponent::countNote( $baseRow ) === '' ) {
+					$errors['add'] = KernelTools::tra( 'This component is not counted: give its weight/volume record a "Counted as" note to enter it as a count.' );
 				} elseif( !$baseRow || !is_numeric( $baseRow['xkey'] ?? null ) ) {
 					$errors['add'] = KernelTools::tra( 'This component has no declared weight/volume to convert a count through.' );
 				} else {

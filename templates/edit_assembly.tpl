@@ -108,7 +108,7 @@
 		var unitLabel = quantityItem === 'VOL' ? 'ml' : (quantityItem === 'WT' ? 'g' : 'g/ml');
 		$qtyMode.empty();
 		if (hasSgl) {
-			$qtyMode.append($('<option>').val('sgl').text(sglNote || 'Count'));
+			$qtyMode.append($('<option>').val('sgl').text(sglNote ? '\u00d7 ' + sglNote : 'Count'));
 		}
 		$qtyMode.append($('<option>').val('base').text(unitLabel));
 	}

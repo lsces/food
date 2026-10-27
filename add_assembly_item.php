@@ -85,9 +85,8 @@ if( !empty( $_REQUEST['fAddComponent'] ) ) {
 			// Same conversion math as FoodMovement::addComponentLine()'s own sgl
 			// branch: a count times the component's own declared per-unit weight.
 			if( $mode === 'sgl' ) {
-				$hasSgl = LibertyContent::lookupXrefByItem( $compId, 'SGL', 'foodcomponent' ) !== null;
-				if( !$hasSgl ) {
-					$errors[] = KernelTools::tra( 'This component is not flagged for count-based (SGL) tracking.' );
+				if( FoodComponent::countNote( $baseRow ) === '' ) {
+					$errors[] = KernelTools::tra( 'This component is not counted: give its weight/volume record a "Counted as" note to enter it as a count.' );
 				} elseif( !$baseRow || !is_numeric( $baseRow['xkey'] ?? null ) ) {
 					$errors[] = KernelTools::tra( 'This component has no declared weight/volume to convert a count through.' );
 				} else {

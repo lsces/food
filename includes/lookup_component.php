@@ -61,9 +61,8 @@ if( $shopId > 0 ) {
 // docblock for the two-mode design. Harmless extra fields for add_assembly_item.tpl,
 // which ignores them.
 //
-// sgl_note: SGL's own xkey_ext (e.g. "Ready Meal", "Pack of 8" — see
-// list_pantry.php's own Note column, same field, same reuse of the spare
-// xkey_ext column). Lets edit_movement.tpl label the count-mode option with the
+// sgl_note: the WT/VOL row's xkey_ext, the "Counted as" note (e.g. "Ready Meal", "Pack of 8" — see
+// list_pantry.php's own Note column, same field). Lets edit_movement.tpl label the count-mode option with the
 // component's actual category rather than a generic "count" — has_sgl stays a
 // separate field since the flag can exist with no note yet.
 //
@@ -81,10 +80,8 @@ $rows = $gBitDb->getArray(
 			  ORDER BY CASE u.item WHEN 'VOL' THEN 0 ELSE 1 END ) AS default_qty,
 			( SELECT FIRST 1 t.item FROM `".BIT_DB_PREFIX."liberty_xref` t
 			  WHERE t.content_id = lc.content_id AND t.item IN ('WT','VOL') ) AS quantity_item,
-			( SELECT FIRST 1 1 FROM `".BIT_DB_PREFIX."liberty_xref` s
-			  WHERE s.content_id = lc.content_id AND s.item = 'SGL' ) AS has_sgl,
 			( SELECT FIRST 1 s.xkey_ext FROM `".BIT_DB_PREFIX."liberty_xref` s
-			  WHERE s.content_id = lc.content_id AND s.item = 'SGL' ) AS sgl_note
+			  WHERE s.content_id = lc.content_id AND s.item IN ('WT','VOL') AND s.end_date IS NULL ) AS sgl_note
 	 FROM `".BIT_DB_PREFIX."liberty_content` lc
 	 WHERE lc.content_type_guid=? AND LOWER(lc.title) LIKE ?$shopSql
 	 ORDER BY lc.title",
@@ -92,6 +89,8 @@ $rows = $gBitDb->getArray(
 );
 
 foreach( $rows as &$row ) {
+	// Counted = the weight/volume row carries a "Counted as" note (see FoodComponent::countNote()).
+	$row['has_sgl'] = FoodComponent::countNote( [ 'xkey_ext' => $row['sgl_note'] ?? '' ] ) !== '' ? 1 : 0;
 	$row['display_url'] = FoodComponent::getDisplayUrlFromHash( $row );
 }
 unset( $row );

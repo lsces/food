@@ -93,15 +93,27 @@ Entirely separate axis from nutrition. Registered items:
 - **`WT`** (weight, grams) / **`VOL`** (volume, ml) — `multiple=-2`, genuinely mutually exclusive
   (a component is weight-tracked *or* volume-tracked, never both — storing one evicts the other).
   Set by the importer from `food_info.csv`'s own `metric_serving_amount`/`unit` where that basis
-  is real (not the assumed-100g curation fallback, which doesn't tell you weight vs volume).
-- **`SGL`** — **`multiple=0`, an independent display-mode flag, not a competing type**: a
-  component can be both weight/volume-tracked *and* flagged `SGL` at once, since real components
-  need both representations (e.g. a multi-pack you sometimes buy as "8 items" and sometimes need
-  the real weight of). A component flagged `SGL` shows its pantry stock as a derived count (`REM ÷
-  its own WT-or-VOL value`) instead of raw grams; everything else shows `REM` directly as g/ml.
-  `SGL`'s own `xkey_ext` doubles as a free-text category note (e.g. "Ready Meal", "Pack of 8") —
-  shown as `list_pantry.php`'s Note column and as the label on `edit_movement.php`'s count-mode
-  picker.
+  is real (not the assumed-100g curation fallback, which doesn't tell you weight vs volume). One
+  record holds two things, each in its own labelled box on the edit form (the `unit` template,
+  `templates/xref/foodcomponent/edit_unit_fields.tpl`):
+  - **Weight (or Volume) per unit** (`xkey`) — the grams or ml in *one* pantry unit: one pack, tin or
+    item. A count is converted to this.
+  - **Counted as** (`xkey_ext`) — an optional note. **Having one is what makes the component
+    counted**: its pantry stock shows as a derived count (`REM ÷` the per-unit amount) instead of raw
+    g/ml, receipts and meals can be entered as a count, and the note labels one unit (e.g. "Ready
+    Meal", "2 portions per pack"; `item` where there is nothing better to say). Shown as
+    `list_pantry.php`'s Note column and as the label on the count-mode picker; a receipt line entered
+    as a count reads `12 × Ready Meal` (the note often starts with a number, so a plain space would give
+    `12 12 slices`). Empty means tracked by
+    weight/volume only. `FoodComponent::countNote()` is the one definition of "counted".
+  The Quantity tab's **Add** form (the group's `quantity` template, `add_quantity_group.tpl`) offers
+  these as one either/or choice - *Weight or volume per unit*, with Weight (g) / Volume (ml) radios,
+  the amount and the "Counted as" note - and, separately, *Remaining stock*. Choosing weight when volume
+  is stored (or the reverse) replaces it. Pack size and the retired count record are not offered.
+  There used to be a separate component-level `SGL` record for this flag; it was folded into the
+  weight/volume record in October 2026 (the `food_count_note_merge` local import does the move, and
+  the old item is read-only, its archived records visible under History). The `SGL` item on a receipt
+  *line* is a different thing and is unchanged.
 - **`PCK`** — a stored pack-size multiplier. Redundant under the current design (`WT`/`VOL`
   itself always holds the real divisor now) — left in the schema, nothing reads it.
 - **`REM`** — live remaining pantry balance, in whichever unit the component's own `WT`/`VOL`
@@ -259,7 +271,7 @@ transaction —
   weight/volume, stored under the component's own `WT`/`VOL` item, added straight to `REM`, no
   conversion) or `'sgl'` (quantity is a count, stored under `SGL`, converted through the
   component's *current* `WT`/`VOL` value before touching `REM` — only valid if the component is
-  actually `SGL`-flagged and has a real `WT`/`VOL` value to convert through).
+  counted (its `WT`/`VOL` record has a "Counted as" note) and has a real `WT`/`VOL` value to convert through).
 - **`removeComponentLine(xrefId)`** / **`updateComponentLine(xrefId, newQuantity)`** — both
   reverse/recompute through the same `resolveRemDelta()` helper (SGL-mode lines convert via the
   component's *current* `WT`/`VOL` value, not a frozen snapshot at add-time — accepted tradeoff).
@@ -289,7 +301,7 @@ quantity.
 `content_id`, `supplier` (disambiguates same-titled components from different shops — a real,
 common case since supplier lives in its own `SUP` xref, not the title), `default_qty` (the
 component's own `WT`/`VOL` value, prefills Quantity), `quantity_item`/`has_sgl`/`sgl_note` (drive
-the entry-mode picker), `display_url`, and an optional `?shop=<content_id>` filter (scopes results
+the entry-mode picker; `sgl_note` is the "Counted as" note and `has_sgl` is whether there is one), `display_url`, and an optional `?shop=<content_id>` filter (scopes results
 to components already tagged with that supplier — opt-in, no shop selected means unfiltered).
 
 Three consumers — `edit_movement.tpl`, `add_assembly_item.tpl`, `edit_assembly.tpl`'s inline add

@@ -67,23 +67,20 @@ $offset     = $listHash['offset'];
 // have a NULL xkey ("tracked by weight, real figure never entered") — validated
 // numeric in PHP rather than risking a Firebird CAST error on that gap.
 //
-// SGL's own xkey_ext (2026-08-22, the author's own find) doubles as a free-text category
-// note — e.g. "Ready Meal" — same spare-column reuse as REM's xkey_ext review tag
-// (see admin/schema_inc.php), just a different item/purpose. Shown as its own column;
-// blank for anything not SGL-flagged or not yet noted.
+// Since 2026-10 the count flag and its note are one thing: the WT/VOL row's xkey_ext
+// ("Counted as": "Ready Meal", "2 portions per pack"). A component with a note is counted
+// (REM shown as a count), one without is shown as g/ml. The note is shown as its own column.
+// The names has_sgl/sgl_note are kept for the templates and the lookup JSON that use them.
 $rows = $gBitDb->getAll(
 	"SELECT lc.`content_id`, lc.`title`, CAST(rem.`xkey` AS DOUBLE PRECISION) AS quantity,
 			base.`item` AS base_item, base.`xkey` AS base_value_raw,
-			(SELECT FIRST 1 1 FROM `".BIT_DB_PREFIX."liberty_xref` s
-			 WHERE s.`content_id` = lc.`content_id` AND s.`item` = 'SGL') AS has_sgl,
-			(SELECT FIRST 1 s.`xkey_ext` FROM `".BIT_DB_PREFIX."liberty_xref` s
-			 WHERE s.`content_id` = lc.`content_id` AND s.`item` = 'SGL') AS sgl_note,
+			base.`xkey_ext` AS sgl_note,
 			(SELECT FIRST 1 shop.`title` FROM `".BIT_DB_PREFIX."liberty_xref` sx
 			 INNER JOIN `".BIT_DB_PREFIX."liberty_content` shop ON ( shop.`content_id` = sx.`xref` )
 			 WHERE sx.`content_id` = lc.`content_id` AND sx.`item` = 'SUP') AS supplier_title
 		FROM `".BIT_DB_PREFIX."liberty_content` lc
 		JOIN `".BIT_DB_PREFIX."liberty_xref` rem ON ( rem.`content_id` = lc.`content_id` AND rem.`item` = 'REM' )
-		LEFT JOIN `".BIT_DB_PREFIX."liberty_xref` base ON ( base.`content_id` = lc.`content_id` AND base.`item` IN ('WT','VOL') )
+		LEFT JOIN `".BIT_DB_PREFIX."liberty_xref` base ON ( base.`content_id` = lc.`content_id` AND base.`item` IN ('WT','VOL') AND base.`end_date` IS NULL )
 	 WHERE lc.`content_type_guid` = 'foodcomponent'
 	   AND rem.`xkey` SIMILAR TO '[0-9]+([.][0-9]+)?' AND CAST(rem.`xkey` AS DOUBLE PRECISION) > 0
 	   $findSql
@@ -95,6 +92,7 @@ $listHash['cant'] = count( $rows );
 $rows = array_slice( $rows, $offset, $maxRecords );
 foreach( $rows as &$row ) {
 	$baseValue = is_numeric( $row['base_value_raw'] ?? null ) ? (float)$row['base_value_raw'] : null;
+	$row['has_sgl'] = FoodComponent::countNote( [ 'xkey_ext' => $row['sgl_note'] ?? '' ] ) !== '' ? 1 : 0;
 	if( !empty( $row['has_sgl'] ) && $baseValue > 0 ) {
 		$count = $row['quantity'] / $baseValue;
 		$countStr = number_format( $count, 1, '.', '' );

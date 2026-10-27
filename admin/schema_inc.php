@@ -180,6 +180,13 @@ $xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,
 // doesn't apply here; WT (weight) is new, no food-related use has come up in Stock
 // itself yet either.
 //
+// The group's 'quantity' template gives its add form (templates/xref/foodcomponent/add_quantity_group.tpl)
+// weight-or-volume as one either/or choice, with Remaining stock separate; the tab's list is the generic one.
+// MERGED 2026-10: the component-level SGL item is gone. Whether a component is counted in
+// whole units is now the "Counted as" note on its WT/VOL record (xkey_ext): a note means counted,
+// and it is also the label for one unit. WT/VOL use the 'unit' template so the amount and the note
+// each get their own labelled box (templates/xref/foodcomponent/edit_unit_fields.tpl). The
+// foodmovement SGL/WT/VOL items below are the receipt LINES and are unchanged.
 // REDESIGNED 2026-08-21/22 (see Claude memory project_food_package_scoping's
 // "SGL/WT/VOL pantry-display redesign" entry for the full reasoning): WT/VOL stay
 // mutually exclusive between themselves (multiple=-2, a component is weight-tracked
@@ -191,11 +198,10 @@ $xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,
 // derived REM÷(WT or VOL) count. PCK (pack-size multiplier) is redundant under this
 // design — WT/VOL itself always holds the real divisor now — left in the schema
 // as an inert leftover rather than ripped out, nothing reads it.
-$xrefTypes[] = "INSERT INTO `{$X}liberty_xref_group` (`x_group`,`content_type_guid`,`title`,`sort_order`,`role_id`,`type_href`,`template`) VALUES ('quantity','foodcomponent','Quantity',1,3,'','')";
+$xrefTypes[] = "INSERT INTO `{$X}liberty_xref_group` (`x_group`,`content_type_guid`,`title`,`sort_order`,`role_id`,`type_href`,`template`) VALUES ('quantity','foodcomponent','Quantity',1,3,'','quantity')";
 
-$xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,`x_group`,`cross_ref_title`,`multiple`,`role_id`,`cross_ref_href`,`template`,`data`) VALUES ('SGL','foodcomponent','quantity','Single unit (count)',  0,3,'','text', NULL)";
-$xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,`x_group`,`cross_ref_title`,`multiple`,`role_id`,`cross_ref_href`,`template`,`data`) VALUES ('WT', 'foodcomponent','quantity','Weight (g)',           -2,3,'','text', NULL)";
-$xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,`x_group`,`cross_ref_title`,`multiple`,`role_id`,`cross_ref_href`,`template`,`data`) VALUES ('VOL','foodcomponent','quantity','Volume (ml)',          -2,3,'','text', NULL)";
+$xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,`x_group`,`cross_ref_title`,`multiple`,`role_id`,`cross_ref_href`,`template`,`data`) VALUES ('WT', 'foodcomponent','quantity','Weight per unit (g)',           -2,3,'','unit', NULL)";
+$xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,`x_group`,`cross_ref_title`,`multiple`,`role_id`,`cross_ref_href`,`template`,`data`) VALUES ('VOL','foodcomponent','quantity','Volume per unit (ml)',          -2,3,'','unit', NULL)";
 $xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,`x_group`,`cross_ref_title`,`multiple`,`role_id`,`cross_ref_href`,`template`,`data`) VALUES ('PCK','foodcomponent','quantity','Pack size',            0,3,'','value',NULL)";
 // REM is also doing double duty until FoodMovement/stocktake actually needs its
 // numeric value: `xkey_ext` holds an outstanding-work tag — 'REVIEW' means "this

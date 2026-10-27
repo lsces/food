@@ -264,9 +264,8 @@ class FoodMovement extends LibertyContent {
 		$baseRow = LibertyContent::lookupXrefByItem( $pComponentContentId, [ 'WT', 'VOL' ], 'foodcomponent' );
 
 		if( $pMode === 'sgl' ) {
-			$hasSgl = LibertyContent::lookupXrefByItem( $pComponentContentId, 'SGL', 'foodcomponent' ) !== null;
-			if( !$hasSgl ) {
-				$this->mErrors['component'] = 'This component is not flagged for count-based (SGL) tracking.';
+			if( FoodComponent::countNote( $baseRow ) === '' ) {
+				$this->mErrors['component'] = 'This component is not counted: give its weight/volume record a "Counted as" note to enter it as a count.';
 				return false;
 			}
 			if( !$baseRow || !is_numeric( $baseRow['xkey'] ?? null ) ) {
@@ -474,7 +473,7 @@ class FoodMovement extends LibertyContent {
 			"SELECT x.`xref_id`, x.`item`, x.`xref` AS component_content_id, x.`xkey` AS quantity, x.`xorder`,
 					lc.`title` AS component_title,
 					(SELECT FIRST 1 s.`xkey_ext` FROM `".BIT_DB_PREFIX."liberty_xref` s
-					 WHERE s.`content_id` = x.`xref` AND s.`item` = 'SGL') AS sgl_note
+					 WHERE s.`content_id` = x.`xref` AND s.`item` IN ('WT','VOL') AND s.`end_date` IS NULL) AS sgl_note
 				FROM `".BIT_DB_PREFIX."liberty_xref` x
 				JOIN `".BIT_DB_PREFIX."liberty_content` lc ON ( lc.`content_id` = x.`xref` )
 				WHERE x.`content_id` = ? AND x.`item` IN ('".implode( "','", self::QUANTITY_ITEMS )."')
@@ -483,12 +482,14 @@ class FoodMovement extends LibertyContent {
 			[ $this->mContentId ]
 		);
 		foreach( $rows as &$row ) {
-			// SGL lines are labelled with the component's own note (e.g. "Ready Meal")
-			// rather than a bare 'x' — same reuse of xkey_ext as list_pantry.php's Note
-			// column and edit_movement.tpl's qty_mode picker (2026-08-22).
+			// SGL lines are labelled with the component's own "Counted as" note (e.g.
+			// "Ready Meal"), after a multiplication sign: the note often starts with a number
+			// ("12 slices", "6 per pack"), and a bare space would read "12 12 slices" - this
+			// reads "12 × 12 slices". Same note as list_pantry.php's Note column and
+			// edit_movement.tpl's qty_mode picker.
 			$row['quantity_unit'] = match( $row['item'] ) {
 				'WT' => 'g', 'VOL' => 'ml',
-				'SGL' => ' '.( $row['sgl_note'] ?: 'x' ),
+				'SGL' => ( trim( (string)$row['sgl_note'] ) !== '' ? ' × '.trim( $row['sgl_note'] ) : ' x' ),
 				default => '',
 			};
 			$urlHash = [ 'content_id' => $row['component_content_id'] ];
