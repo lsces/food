@@ -10,14 +10,22 @@
 		{formfeedback error=$errors}
 
 		{if $items}
-			<ul>
-				{foreach $items as $i}
-					<li>{$i.component_title|escape} — {$i.quantity|escape}{$i.quantity_unit|escape}</li>
-				{/foreach}
-			</ul>
-
 			{form id="copyAssemblyForm"}
 				<input type="hidden" name="content_id" value="{$gContent->mContentId}" />
+				<div class="form-group">
+					{formlabel label="Items to copy"}
+					{forminput}
+						{foreach $items as $i}
+							<div class="checkbox">
+								<label>
+									<input type="checkbox" name="include[]" value="{$i.xref_id|escape}"{if $i.selected} checked="checked"{/if} />
+									{$i.component_title|escape} &mdash; {$i.quantity|escape}{$i.quantity_unit|escape}
+								</label>
+							</div>
+						{/foreach}
+						{formhelp note="Untick anything that changes from day to day; add it afterwards by editing the new meal."}
+					{/forminput}
+				</div>
 				<div class="form-group">
 					{formlabel label="Date" for="date"}
 					{forminput}

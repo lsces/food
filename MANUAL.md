@@ -227,7 +227,11 @@ Date-only form — copies a source meal's full ingredient list (component/quanti
 chosen date, same meal type, time-of-day carried over from the source `event_time` numerically
 (`% 86400`, no timezone math — it's just shifting which day, not changing what the time means).
 Same day-uniqueness check as `changeMealType()`. Exists to speed up backfilling a repeating
-pattern (e.g. the same breakfast most days) without full-page retyping.
+pattern (e.g. the same breakfast most days) without full-page retyping. Each ingredient has a
+tick box (all ticked to start, `include[]` = the line's `xref_id`); untick a line that changes
+from day to day, such as the morning fruit, and add the right item by hand in `edit_assembly.php`
+after the copy (the copy redirects to `edit_assembly.php` for exactly that). At least one line must stay ticked, and only ids that belong to the source meal
+are honoured. Unticked lines are not copied and take nothing out of `REM`.
 
 ### Second-portion action
 

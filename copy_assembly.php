@@ -7,6 +7,10 @@
  * moved onto the new calendar date, so a 07:30 Breakfast copies to another 07:30
  * Breakfast rather than landing at midnight.
  *
+ * Each ingredient has a tick box (all ticked to start) so a line that changes from day
+ * to day, like the morning fruit, can be left out of the copy and added by hand in
+ * edit_assembly.php, which is where the copy redirects to.
+ *
  * Same day-uniqueness rule as changeMealType()/changeEventTime()/createForDay()
  * applies here too — copying onto a date that already has this meal type errors
  * rather than silently creating a second one.
@@ -39,11 +43,23 @@ $mealType  = $source->getMealType();
 $sourceItems = $source->getItems();
 $errors = [];
 
+// Which source lines to copy, by liberty_xref xref_id — all ticked on first load, the
+// submitted ticks afterwards (sticky on a failed attempt). Only ids that are really
+// one of this meal's own lines count, so a doctored request can't pull in anything else.
+$sourceIds = array_map( fn( $i ) => (int)$i['xref_id'], $sourceItems );
+if( !empty( $_REQUEST['save'] ) ) {
+	$selectedIds = array_values( array_intersect( $sourceIds, array_map( 'intval', (array)( $_REQUEST['include'] ?? [] ) ) ) );
+} else {
+	$selectedIds = $sourceIds;
+}
+
 if( !empty( $_REQUEST['save'] ) ) {
 	$dateStr = trim( $_REQUEST['date'] ?? '' );
 	$newDay  = $dateStr ? strtotime( $dateStr ) : false;
 	if( !$mealType ) {
 		$errors['meal_type'] = 'This meal has no items to copy.';
+	} elseif( !$selectedIds ) {
+		$errors['items'] = 'Tick at least one item to copy.';
 	} elseif( $newDay === false ) {
 		$errors['date'] = 'Please choose a valid date.';
 	} else {
@@ -63,6 +79,9 @@ if( !empty( $_REQUEST['save'] ) ) {
 			if( $new->store( $pHash ) ) {
 				$movement = new FoodMovement();
 				foreach( $sourceItems as $item ) {
+					if( !in_array( (int)$item['xref_id'], $selectedIds, true ) ) {
+						continue;
+					}
 					// Applied before addItem() itself — mirrors add_assembly_item.php's
 					// own REM decrement (a copied meal eats ingredients the same as one
 					// built by hand), clamped by adjustComponentRem() (empty pantry, or
@@ -76,7 +95,7 @@ if( !empty( $_REQUEST['save'] ) ) {
 						null, null, -$actualDelta
 					);
 				}
-				header( 'Location: '.FOOD_PKG_URL.'view_assembly.php?content_id='.$new->mContentId );
+				header( 'Location: '.FOOD_PKG_URL.'edit_assembly.php?content_id='.$new->mContentId );
 				die;
 			}
 			$errors = $new->mErrors;
@@ -96,6 +115,10 @@ if( $dateValue === '' ) {
 
 $gBitSmarty->assign( 'gContent',    $source );
 $gBitSmarty->assign( 'mealLabel',   FoodAssembly::mealTypeLabel( $mealType ?? '' ) );
+foreach( $sourceItems as &$item ) {
+	$item['selected'] = in_array( (int)$item['xref_id'], $selectedIds, true );
+}
+unset( $item );
 $gBitSmarty->assign( 'items',       $sourceItems );
 $gBitSmarty->assign( 'dateValue',   $dateValue );
 $gBitSmarty->assign( 'errors',      $errors );
