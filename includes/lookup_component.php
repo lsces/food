@@ -43,6 +43,13 @@ if( $shopId > 0 ) {
 	$bindVars[] = $shopId;
 }
 
+// Optional pantry restriction (list_pantry.tpl's search box): only items with stock remaining (a positive REM, the same test list_pantry.php
+// applies), so the look-ahead offers what that page would list.
+if( !empty( $_GET['pantry'] ) ) {
+	$shopSql .= " AND EXISTS ( SELECT 1 FROM `".BIT_DB_PREFIX."liberty_xref` pr WHERE pr.content_id = lc.content_id AND pr.item = 'REM'
+		AND pr.xkey SIMILAR TO '[0-9]+([.][0-9]+)?' AND CAST(pr.xkey AS DOUBLE PRECISION) > 0 )";
+}
+
 // Supplier: a correlated subquery, not a JOIN — SUP is registered multiple=1
 // (a component can legitimately have several real suppliers, e.g. bought from
 // both Lidl and Waitrose over time), so a plain JOIN fanned out one dropdown row
