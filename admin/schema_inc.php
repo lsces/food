@@ -258,8 +258,8 @@ $xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,
 // The pantry receipt — see includes/classes/FoodMovement.php's class docblock.
 // Deliberately narrower than Stock's stockmovement schema: one reference item
 // (RECEIPT, inbound only — Food's outbound side is FoodAssembly's own diary
-// logging via a future explodeFromAssembly(), not a manual movement, see
-// food/CLAUDE.md's FoodMovement design notes), and quantity items reuse
+// logging via a future explodeFromAssembly(), not a manual movement),
+// and quantity items reuse
 // foodcomponent's own SGL/WT/VOL type codes directly rather than Stock's
 // SGL/PRT/SHT/VOL set (no PRT/SHT concept in Food).
 $xrefTypes[] = "INSERT INTO `{$X}liberty_xref_group` (`x_group`,`content_type_guid`,`title`,`sort_order`,`role_id`,`type_href`,`template`) VALUES ('reference','foodmovement','Receipt',0,3,'','')";

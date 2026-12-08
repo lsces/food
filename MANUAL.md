@@ -1,7 +1,6 @@
 # Food Package — Reference Manual
 
-How the package actually works today. For the history of *why* — decisions, bugs found, wrong
-turns — see `CLAUDE.md`'s dated session log instead; this file only tracks current behaviour.
+How the package actually works today. This file only tracks current behaviour.
 
 ## Architecture overview
 
@@ -111,8 +110,7 @@ Entirely separate axis from nutrition. Registered items:
   the amount and the "Counted as" note - and, separately, *Remaining stock*. Choosing weight when volume
   is stored (or the reverse) replaces it. Pack size and the retired count record are not offered.
   There used to be a separate component-level `SGL` record for this flag; it was folded into the
-  weight/volume record in October 2026 (the `food_count_note_merge` local import does the move, and
-  the old item is read-only, its archived records visible under History). The `SGL` item on a receipt
+  weight/volume record in October 2026 (the old item is read-only, its archived records visible under History). The `SGL` item on a receipt
   *line* is a different thing and is unchanged.
 - **`PCK`** — a stored pack-size multiplier. Redundant under the current design (`WT`/`VOL`
   itself always holds the real divisor now) — left in the schema, nothing reads it.
@@ -364,21 +362,9 @@ Receipts on the right. Just the nav bar for now — a summary/dashboard content 
   not the generator itself.
 - **Receipt-copy** — mirroring `copy_assembly.php`'s pattern for `FoodMovement`. Parked, not
   scoped in detail.
-- **Recipe publish step** (`FoodAssembly` RECIPE content → myhomecloud, the public domain) — no
+- **Recipe publish step** (`FoodAssembly` RECIPE content → a separate public site) — no
   cross-domain publish mechanism exists anywhere in the stack yet. Reclassified as a liberty-level
   project, not Food's own — Food would just be the first consumer.
 - **Modal quick-add UX** — replacing full-page add/edit flows with popups. Cross-package
   (Stock/Food/Contact), also reclassified as liberty-level.
 
-## Deployment topology
-
-Private home is **rdmcloud** — live on desktop, srv9, and srv10, each with its own independent DB
-(no cross-machine data sync except deliberate one-off pushes). srv9 is the primary day-to-day
-editing site (tablet, browser); desktop is a working/dev copy, normally kept in sync via a
-nightly srv9→desktop restore cron — **never assume that restore covers same-day edits**; a full
-database reverse-sync (desktop→srv9) to push a schema/dev-state change can silently destroy
-anything entered on srv9 since the last nightly restore, if srv9 has live activity the desktop
-side hasn't seen yet. Schema changes are still hand-pushed via isql directly into each machine's
-live DB (no upgrade-file/install-cycle path yet — the package predates that convention being
-needed). srv10 has the package installed but is generally the last machine to receive any given
-day's changes, often left pending.

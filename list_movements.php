@@ -3,7 +3,7 @@
  * Every FoodMovement (pantry receipt) — mirrors stock/list_movements.php, trimmed
  * to Food's simpler single-reference-type shape (no assembly/component BOM-
  * quantity lookup — Food's REM is a stored value, not derived from movement
- * history, see food/CLAUDE.md).
+ * history).
  *
  * @package food
  */

@@ -3,8 +3,7 @@
  * Create or edit a FoodMovement (pantry receipt) — shop/date/note header, plus an
  * inline "add a component" form and the current line list, all on one page.
  * Deliberately narrower than stock/edit_movement.php: no CSV import, no assembly/
- * BOM kit-count rescaling — Food has no BOM-shaped movements (see food/CLAUDE.md's
- * FoodMovement design notes).
+ * BOM kit-count rescaling — Food has no BOM-shaped movements.
  *
  * The add-component handling used to be its own page (add_movement_component.php,
  * mirroring add_assembly_item.php's separate-page pattern) — folded in here

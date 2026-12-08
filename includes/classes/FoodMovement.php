@@ -9,7 +9,7 @@
  * the component's own declared quantity type — see FoodComponent's quantity
  * group). Adding or removing a line also adjusts the referenced FoodComponent's
  * own REM balance — Food's REM is a stored/mutable value, not derived by summing
- * movements the way Stock's list_stock.php aggregates (see food/CLAUDE.md), so
+ * movements the way Stock's list_stock.php aggregates, so
  * this class is the one place that keeps the two in sync. The outbound half
  * (meals consuming ingredients) is built piecemeal in FoodAssembly rather than
  * as one explodeFromAssembly()-style method — see that class — but every write

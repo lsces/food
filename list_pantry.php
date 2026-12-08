@@ -2,8 +2,8 @@
 /**
  * FoodComponents currently in the pantry — REM > 0. Unlike stock/list_stock.php,
  * this doesn't aggregate from movement history: Food's REM is a stored/mutable
- * value, kept in sync by FoodMovement::adjustComponentRem() (see
- * food/CLAUDE.md), so it's a plain read of the REM xref.
+ * value, kept in sync by FoodMovement::adjustComponentRem(),
+ * so it's a plain read of the REM xref.
  *
  * @package food
  */
