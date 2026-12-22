@@ -33,7 +33,7 @@ $gBitSmarty->assign( 'componentList', $componentList );
 // Shop filter — the query-level support (getList()'s 'sup' param) has existed
 // since 2026-08-17, this is just the first UI control exposing it. Same
 // shops query as edit_movement.php's own Shop dropdown.
-$shops = LibertyContent::listContentByXrefItem( 'B04', 'contactbusiness' );
+$shops = FoodComponent::listShops();
 $gBitSmarty->assign( 'shops', $shops );
 $gBitSmarty->assign( 'selectedShop', !empty( $_REQUEST['sup'] ) ? (int)$_REQUEST['sup'] : 0 );
 

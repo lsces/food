@@ -121,7 +121,7 @@ $gBitSmarty->assign( 'listInfo',   $listHash['listInfo'] );
 $gBitSmarty->assign( 'find',       $find );
 
 // Shop filter dropdown — same shops query as list_components.php/edit_movement.php's own.
-$shops = LibertyContent::listContentByXrefItem( 'B04', 'contactbusiness' );
+$shops = FoodComponent::listShops();
 $gBitSmarty->assign( 'shops',        $shops );
 $gBitSmarty->assign( 'selectedShop', $supId );
 

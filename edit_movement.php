@@ -132,7 +132,7 @@ if( !empty( $_REQUEST['save'] ) ) {
 	die;
 }
 
-$shops = LibertyContent::listContentByXrefItem( 'B04', 'contactbusiness' );
+$shops = FoodComponent::listShops();
 
 $gBitSmarty->assign( 'gContent',        $gContent );
 $gBitSmarty->assign( 'shops',           $shops );

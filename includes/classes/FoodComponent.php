@@ -100,6 +100,16 @@ class FoodComponent extends LibertyContent {
 	}
 
 	/**
+	 * The shops Food offers: contactbusiness records holding the 'food' list entry FOOD (liberty_xref_list, see the
+	 * xref item 'food' on contactbusiness), not every contact tagged Supplier.
+	 *
+	 * @return array[]  {content_id, title} rows, ordered by title
+	 */
+	public static function listShops(): array {
+		return LibertyContent::listContentByXrefItem( 'food', 'contactbusiness', 'FOOD' );
+	}
+
+	/**
 	 * Find an existing component by its Samsung Health datauuid, via the 'DUID'
 	 * xref item rather than a schema column — used by the food_info importer to
 	 * decide upsert vs insert.

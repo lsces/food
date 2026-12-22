@@ -1,7 +1,7 @@
 <?php
 /**
- * Add a supplier to a FoodComponent — a real xref to a Contact business (B04
- * 'Supplier' type), not a text string. Plain <select> rather than Stock's
+ * Add a supplier to a FoodComponent — a real xref to a Contact business (one in the
+ * food list), not a text string. Plain <select> rather than Stock's
  * add_supplier.php typeahead: Food's supplier list is deliberately small (the known
  * shops added as Contacts), a dropdown is the better fit while it stays that way — see
  * project_food_package_scoping memory.
@@ -56,7 +56,7 @@ if( !empty( $_REQUEST['fAddSupplier'] ) ) {
 	}
 }
 
-$suppliers = LibertyContent::listContentByXrefItem( 'B04', 'contactbusiness' );
+$suppliers = FoodComponent::listShops();
 
 $gBitSmarty->assign( 'gContent',   $gContent );
 $gBitSmarty->assign( 'suppliers',  $suppliers );

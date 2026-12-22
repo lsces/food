@@ -139,6 +139,13 @@ Entirely separate axis from nutrition. Registered items:
   confused with the pantry balance itself. `data` (on `liberty_content`, not the `REM` row) is a
   free-text curation note, decoupled from that status.
 
+### Shops (the `food` list)
+
+The shops Food offers are the businesses marked with the entry `FOOD` of the `food` list (a `list` item on `contactbusiness`, seeded by
+this package's schema). `FoodComponent::listShops()` returns them and every shop drop-down uses it (`list_pantry.php`, `list_components.php`,
+`add_supplier.php`, `edit_movement.php`, the `food_info` importer). A new shop is a business contact with that mark added
+from its Contact Lists tab; nothing else needs registering. Requires liberty 5.1.6 and contact.
+
 ### Supplier (`supplier` xref group)
 
 `SUP` — `multiple=1` (a component can have several real suppliers, e.g. bought from both Lidl
@@ -153,7 +160,7 @@ all, for any package (see `liberty/MANUAL.md`'s "add_xref.php has no xref field"
 full picture and why this is a deliberate, closed design decision rather than an open gap — every
 package needing this builds its own small `add_X.php`, mirroring `stock/add_supplier.php`'s own
 version of the same workaround). Plain `<select>` dropdown here rather than a JS typeahead —
-Food's real supplier list is deliberately small (the known shops added as Contacts, ~10), a
+Food's shop list is deliberately small (the businesses marked with the `food` list entry `FOOD`), a
 dropdown is the better fit while it stays that size.
 
 `foodMatchSupplier()` (in the `food_info` importer) resolves Samsung's bracketed supplier suffix

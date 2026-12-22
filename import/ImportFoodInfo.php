@@ -174,8 +174,7 @@ function foodStoreXref( int $pContentId, string $pItem, $pXkey = null, $pXkeyExt
 
 /**
  * title -> content_id lookup for the known shop suppliers (contactbusiness records
- * carrying the B04 'Supplier' xref, see project_contact_bugs_found memory for the
- * business-type reference) — built once per import run, not once per row.
+ * holding the 'food' list entry FOOD, see FoodComponent::listShops()) — built once per import run, not once per row.
  *
  * @return array<string,int>  Contact title => content_id.
  */
@@ -183,7 +182,7 @@ function foodSupplierLookup(): array {
 	static $lookup = null;
 	if( $lookup === null ) {
 		$lookup = [];
-		foreach( LibertyContent::listContentByXrefItem( 'B04', 'contactbusiness' ) as $row ) {
+		foreach( FoodComponent::listShops() as $row ) {
 			$lookup[$row['title']] = (int)$row['content_id'];
 		}
 	}
