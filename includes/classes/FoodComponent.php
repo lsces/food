@@ -21,6 +21,9 @@ defined( 'FOODCOMPONENT_CONTENT_TYPE_GUID' ) || define( 'FOODCOMPONENT_CONTENT_T
 
 #[\AllowDynamicProperties]
 class FoodComponent extends LibertyContent {
+	/** @var array[] the rows holding a barcode that storeXref() refused, for the form to link to */
+	public array $mBarcodeHolders = [];
+
 
 	/**
 	 * The "selected list" of nutrition fields shown together wherever a nutrition
@@ -111,7 +114,6 @@ class FoodComponent extends LibertyContent {
 	 * @return string  error text, or '' when the barcode is acceptable
 	 */
 	public static function barcodeError( string $pCode, int $pXrefId = 0 ): string {
-		global $gBitDb;
 		if( !preg_match( '/^[0-9]{8}$|^[0-9]{13}$/', $pCode ) ) {
 			return KernelTools::tra( 'A barcode is 8 or 13 digits, nothing else (a 12-digit UPC-A code takes a leading 0). Leave the Product Code empty if there is none.' );
 		}
@@ -125,17 +127,35 @@ class FoodComponent extends LibertyContent {
 		if( ( ( 10 - $sum % 10 ) % 10 ) !== (int)$digits[0] ) {
 			return KernelTools::tra( 'The check digit of that barcode is wrong, so a digit has been mistyped or lost.' );
 		}
-				$other = $gBitDb->getAll(
-			"SELECT DISTINCT lc.`content_id`, lc.`title` FROM `".BIT_DB_PREFIX."liberty_xref` x
-			   JOIN `".BIT_DB_PREFIX."liberty_content` lc ON lc.`content_id` = x.`content_id`
-			  WHERE x.`item` = 'SUP' AND x.`end_date` IS NULL AND x.`xref_id` <> ?
-			    AND x.`xkey` IN (".'?'.")",
-			[ $pXrefId, $pCode ]
-		) ?: [];
+		$other = self::barcodeHolders( $pCode, $pXrefId );
 		if( $other ) {
 			return sprintf( KernelTools::tra( 'That barcode is already on %s. A barcode is on one row only: use that component, put the barcode on the maker\'s own row, or merge the two components.' ), implode( ', ', array_map( fn( $r ) => '"'.$r['title'].'"', $other ) ) );
 		}
 		return '';
+	}
+
+	/**
+	 * The live Supplier rows holding a barcode, so a refused save can point at them.
+	 *
+	 * @param string $pCode    the barcode
+	 * @param int    $pXrefId  a row to leave out (the one being edited), 0 for none
+	 * @return array[]  {content_id, title, shop, price, note, url} rows
+	 */
+	public static function barcodeHolders( string $pCode, int $pXrefId = 0 ): array {
+		global $gBitDb;
+		$rows = $gBitDb->getAll(
+			"SELECT x.`content_id`, lc.`title`, s.`title` AS shop, x.`xkey_ext` AS price, x.`data` AS note
+			   FROM `".BIT_DB_PREFIX."liberty_xref` x
+			   JOIN `".BIT_DB_PREFIX."liberty_content` lc ON lc.`content_id` = x.`content_id`
+			   LEFT JOIN `".BIT_DB_PREFIX."liberty_content` s ON s.`content_id` = x.`xref`
+			  WHERE x.`item` = 'SUP' AND x.`end_date` IS NULL AND x.`xref_id` <> ? AND x.`xkey` = ?",
+			[ $pXrefId, $pCode ]
+		) ?: [];
+		foreach( $rows as &$row ) {
+			$row = array_change_key_case( $row, CASE_LOWER );
+			$row['url'] = static::getDisplayUrlFromHash( $row );
+		}
+		return $rows;
 	}
 
 	/**
@@ -154,6 +174,7 @@ class FoodComponent extends LibertyContent {
 			$code = trim( (string)$pParamHash['xkey'] );
 			if( $code !== '' && ( $error = self::barcodeError( $code, (int)( $pParamHash['xref_id'] ?? 0 ) ) ) !== '' ) {
 				$this->mErrors['sup_barcode'] = $error;
+				$this->mBarcodeHolders = self::barcodeHolders( $code, (int)( $pParamHash['xref_id'] ?? 0 ) );
 				return false;
 			}
 		}
@@ -532,6 +553,40 @@ class FoodComponent extends LibertyContent {
 		$this->expunge();
 		$this->CompleteTrans();
 		return true;
+	}
+
+	/**
+	 * How many xref rows on other content point at this component: the lines of meals and receipts that use it. A
+	 * component with none can be deleted outright; one with some has to be merged into another instead, which
+	 * repoints them.
+	 */
+	public function getReferenceCount(): int {
+		if( !$this->isValid() ) {
+			return 0;
+		}
+		return (int)$this->mDb->getOne(
+			"SELECT COUNT(*) FROM `".BIT_DB_PREFIX."liberty_xref` WHERE `xref` = ? AND `content_id` <> ?",
+			[ $this->mContentId, $this->mContentId ]
+		);
+	}
+
+	/**
+	 * Delete this component and its own rows (supplier, nutrition, stock), but only when nothing refers to it - see
+	 * getReferenceCount(). Otherwise nothing is touched and mErrors['delete'] says how many references stop it.
+	 *
+	 * @return bool true when deleted
+	 */
+	public function deleteIfUnused(): bool {
+		if( !$this->isValid() ) {
+			$this->mErrors['delete'] = KernelTools::tra( 'This component is not valid.' );
+			return false;
+		}
+		$references = $this->getReferenceCount();
+		if( $references > 0 ) {
+			$this->mErrors['delete'] = sprintf( KernelTools::tra( 'This food item is used on %d meal or receipt lines, so it cannot be deleted. Merge it into the right item instead, which moves those lines.' ), $references );
+			return false;
+		}
+		return (bool)$this->expunge();
 	}
 
 	/**

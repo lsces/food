@@ -5,6 +5,7 @@
 	</div>
 	<div class="body">
 		{formfeedback error=$errors}
+		{include file="bitpackage:food/barcode_holders.tpl"}
 		{form id="editXrefForm"}
 			<input type="hidden" name="content_id" value="{$xrefInfo.content_id|escape}" />
 			<input type="hidden" name="xref_id"    value="{$xrefInfo.xref_id|escape}" />

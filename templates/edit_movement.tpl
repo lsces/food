@@ -4,6 +4,9 @@
 		{if $gContent->isValid()}
 			<div class="floaticon">
 				<a title="{tr}Back to receipt{/tr}" href="view_movement.php?content_id={$gContent->mContentId}">{biticon ipackage="icons" iname="go-previous" iexplain="Back to receipt"}</a>
+				{if $gContent->isValid() && $gContent->hasExpungePermission()}
+					<a title="{tr}Delete Receipt{/tr}" href="{$smarty.const.FOOD_PKG_URL}edit_movement.php?content_id={$gContent->mContentId}&amp;delete=1" onclick="return confirm('{tr}Are you sure you want to delete this receipt? This reverses the stock it added.{/tr}')">{biticon ipackage="icons" iname="user-trash" iexplain="Delete Receipt"}</a>
+				{/if}
 			</div>
 		{/if}
 		<h1>{tr}Edit Receipt{/tr}{if $gContent->isValid()}: {$gContent->getTitle()|escape}{/if}</h1>

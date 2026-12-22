@@ -6,6 +6,7 @@
 
 	<div class="body">
 		{formfeedback error=$errors}
+		{include file="bitpackage:food/barcode_holders.tpl"}
 
 		{form id="addSupplierForm"}
 			<input type="hidden" name="content_id" value="{$gContent->mContentId}" />
@@ -16,7 +17,7 @@
 					<select class="form-control" name="supplier_content_id" id="supplier_content_id">
 						<option value="">{tr}-- select --{/tr}</option>
 						{foreach $suppliers as $sup}
-							<option value="{$sup.content_id}">{$sup.title|escape}</option>
+							<option value="{$sup.content_id}"{if $smarty.request.supplier_content_id|default:'' == $sup.content_id} selected="selected"{/if}>{$sup.title|escape}</option>
 						{/foreach}
 					</select>
 					{formhelp note="Not listed yet? Add it as a business Contact first (Contact > Add Business, tagged Supplier)."}
@@ -26,21 +27,21 @@
 			<div class="form-group">
 				{formlabel label="Product Code" for="product_code"}
 				{forminput}
-					<input type="text" class="form-control input-small" name="product_code" id="product_code" value="" />
+					<input type="text" class="form-control input-small" name="product_code" id="product_code" value="{$smarty.request.product_code|default:''|escape}" />
 				{/forminput}
 			</div>
 
 			<div class="form-group">
 				{formlabel label="Price" for="price"}
 				{forminput}
-					<input type="text" class="form-control input-small" name="price" id="price" value="" />
+					<input type="text" class="form-control input-small" name="price" id="price" value="{$smarty.request.price|default:''|escape}" />
 				{/forminput}
 			</div>
 
 			<div class="form-group">
 				{formlabel label="Note" for="note"}
 				{forminput}
-					<input type="text" class="form-control" name="note" id="note" value="" />
+					<input type="text" class="form-control" name="note" id="note" value="{$smarty.request.note|default:''|escape}" />
 				{/forminput}
 			</div>
 

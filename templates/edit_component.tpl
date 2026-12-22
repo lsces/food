@@ -4,6 +4,9 @@
 		{if $gContent->isValid()}
 			<div class="floaticon">
 				<a title="{tr}Back to food item{/tr}" href="view_component.php?content_id={$gContent->mContentId}">{biticon ipackage="icons" iname="go-previous" iexplain="Back to food item"}</a>
+				{if $gContent->hasExpungePermission()}
+					<a title="{tr}Delete Food Item{/tr}" href="{$smarty.const.FOOD_PKG_URL}edit_component.php?content_id={$gContent->mContentId}&amp;delete=1" onclick="return confirm('{tr}Are you sure you want to delete this food item, with its suppliers, nutrition and stock? Only an item no meal or receipt uses can be deleted.{/tr}')">{biticon ipackage="icons" iname="user-trash" iexplain="Delete Food Item"}</a>
+				{/if}
 				{if $gContent->isFlaggedForReview()}
 					<a title="{tr}Mark review done{/tr}" href="edit_component.php?content_id={$gContent->mContentId}&amp;clear_review=1">{biticon ipackage="icons" iname="dialog-ok-apply" iexplain="Mark review done"}</a>
 				{/if}
@@ -19,7 +22,13 @@
 			<div class="form-group">
 				{formlabel label="Title" for="title"}
 				{forminput}
-					<input type="text" class="form-control" name="title" id="title" value="{$gContent->getTitle()|escape}" />
+					<input type="text" class="form-control" name="title" id="title" value="{$gContent->getTitle()|escape}"{if !$gContent->isValid()} autocomplete="off"{/if} />
+					{if !$gContent->isValid()}
+						<div id="similar_items" hidden>
+							<strong>{tr}Already in the list:{/tr}</strong>
+							<ul class="list-unstyled"></ul>
+						</div>
+					{/if}
 				{/forminput}
 			</div>
 
@@ -64,3 +73,34 @@
 	</div>
 </div>
 {/strip}
+{if !$gContent->isValid()}
+<script>
+(function($) {
+	// A new item: the same lookup_component.php search as the list page, shown as plain links under the title, so an
+	// item that is already there (a different pack, a near spelling) is seen before a second one is created.
+	var timer, seq = 0;
+	var $input = $('#title');
+	var $box   = $('#similar_items');
+	var $list  = $box.find('ul');
+	function show(q) {
+		var reqId = ++seq;
+		$.getJSON('{$smarty.const.FOOD_PKG_URL}includes/lookup_component.php', {ldelim}q: q{rdelim}, function(data) {
+			if (reqId !== seq) return;
+			$list.empty();
+			$.each(data, function(i, row) {
+				$list.append($('<li>').append($('<a>').attr('href', row.display_url).text(row.supplier ? row.title + ' [' + row.supplier + ']' : row.title)));
+			});
+			$box.prop('hidden', !data.length);
+		});
+	}
+	$input.on('input', function() {
+		var q = $(this).val();
+		clearTimeout(timer);
+		if (q.length < 3) { $box.prop('hidden', true); return; }
+		timer = setTimeout(function() { show(q); }, 250);
+	});
+	if ($input.val().length >= 3) { show($input.val()); }
+}(jQuery));
+</script>
+{/if}
+

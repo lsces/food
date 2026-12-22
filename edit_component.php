@@ -95,6 +95,16 @@ if( !empty( $_REQUEST['fMerge'] ) && $gContent->isValid() ) {
 	// if mergeInto() failed validation (bad/missing target id).
 }
 
+// Delete an item nothing uses - see FoodComponent::deleteIfUnused(). The confirm is client-side, as on view_movement.tpl's
+// Delete Receipt icon; one still in use falls through to the normal render with mErrors['delete'] saying how many lines.
+if( !empty( $_REQUEST['delete'] ) && $gContent->isValid() ) {
+	$gBitSystem->verifyPermission( 'p_food_expunge' );
+	if( $gContent->deleteIfUnused() ) {
+		header( 'Location: '.FOOD_PKG_URL.'list_components.php' );
+		die;
+	}
+}
+
 $gBitSmarty->assign( 'gContent',  $gContent );
 $gBitSmarty->assign( 'gXrefInfo', $gContent->mXrefInfo );
 $gBitSmarty->assign( 'errors',    $gContent->mErrors );

@@ -4,6 +4,9 @@
 		{if $gContent->hasUpdatePermission()}
 			<div class="floaticon">
 				<a title="{tr}Take a second portion from the pantry{/tr}" href="{$smarty.const.FOOD_PKG_URL}edit_assembly.php?content_id={$gContent->mContentId}&amp;second_take=1" onclick="return confirm('{tr}Take a second portion of every ingredient in this meal out of the pantry, for an extra guest?{/tr}')">{biticon ipackage="icons" iname="contact-new-symbolic" iexplain="Take Second Portion From Pantry"}</a>
+				{if $gContent->isValid() && $gContent->hasExpungePermission()}
+					<a title="{tr}Delete Meal{/tr}" href="{$smarty.const.FOOD_PKG_URL}edit_assembly.php?content_id={$gContent->mContentId}&amp;delete=1" onclick="return confirm('{tr}Are you sure you want to delete this meal? This restocks the pantry for its ingredients.{/tr}')">{biticon ipackage="icons" iname="user-trash" iexplain="Delete Meal"}</a>
+				{/if}
 			</div>
 		{/if}
 		<h1>{tr}Edit{/tr} {$mealLabel|escape}</h1>
@@ -119,6 +122,7 @@
 		idField:   '#component_id',
 		lookupUrl: '{$smarty.const.FOOD_PKG_URL}includes/lookup_component.php',
 		autofocus: true,
+		extraParams: function() { return { pantry: 1 }; },
 		onReset:  function() { setQtyModeOptions(null, false, null); },
 		onSelect: function(row) {
 			setQtyModeOptions(row.quantity_item, row.has_sgl, row.sgl_note);
