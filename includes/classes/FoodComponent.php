@@ -12,6 +12,8 @@
  */
 namespace Bitweaver\Food;
 
+use Bitweaver\BitBase;
+use Bitweaver\KernelTools;
 use Bitweaver\Liberty\LibertyContent;
 use Bitweaver\Liberty\LibertyXref;
 
@@ -97,6 +99,65 @@ class FoodComponent extends LibertyContent {
 			$ret = static::getLibertyObject( $lookupContentId, FOODCOMPONENT_CONTENT_TYPE_GUID );
 		}
 		return $ret;
+	}
+
+	/**
+	 * Why a Supplier row's barcode (the row's Product Code) cannot be saved, or '' when it can. A barcode is digits only, 8 or
+	 * 13 of them (EAN-8, EAN-13; a UPC-A code is stored as EAN-13 with a leading 0) with a correct check digit, and it is on one live row only: a maker's
+	 * barcode sits on the maker's own Supplier row, so any other live Supplier row holding it is refused, with its component named.
+	 *
+	 * @param string $pCode       the barcode as typed, trimmed by the caller
+	 * @param int    $pXrefId     the row being saved (0 for a new row), which does not count against itself
+	 * @return string  error text, or '' when the barcode is acceptable
+	 */
+	public static function barcodeError( string $pCode, int $pXrefId = 0 ): string {
+		global $gBitDb;
+		if( !preg_match( '/^[0-9]{8}$|^[0-9]{13}$/', $pCode ) ) {
+			return KernelTools::tra( 'A barcode is 8 or 13 digits, nothing else (a 12-digit UPC-A code takes a leading 0). Leave the Product Code empty if there is none.' );
+		}
+		$digits = array_reverse( str_split( $pCode ) );
+		$sum    = 0;
+		foreach( $digits as $i => $digit ) {
+			if( $i > 0 ) {
+				$sum += (int)$digit * ( ( $i % 2 ) ? 3 : 1 );
+			}
+		}
+		if( ( ( 10 - $sum % 10 ) % 10 ) !== (int)$digits[0] ) {
+			return KernelTools::tra( 'The check digit of that barcode is wrong, so a digit has been mistyped or lost.' );
+		}
+				$other = $gBitDb->getAll(
+			"SELECT DISTINCT lc.`content_id`, lc.`title` FROM `".BIT_DB_PREFIX."liberty_xref` x
+			   JOIN `".BIT_DB_PREFIX."liberty_content` lc ON lc.`content_id` = x.`content_id`
+			  WHERE x.`item` = 'SUP' AND x.`end_date` IS NULL AND x.`xref_id` <> ?
+			    AND x.`xkey` IN (".'?'.")",
+			[ $pXrefId, $pCode ]
+		) ?: [];
+		if( $other ) {
+			return sprintf( KernelTools::tra( 'That barcode is already on %s. A barcode is on one row only: use that component, put the barcode on the maker\'s own row, or merge the two components.' ), implode( ', ', array_map( fn( $r ) => '"'.$r['title'].'"', $other ) ) );
+		}
+		return '';
+	}
+
+	/**
+	 * Saves an xref row, refusing a Supplier row whose barcode fails barcodeError(). Every save path goes through here (Add
+	 * Supplier, the generic add and edit row pages); a Local Import writes through LibertyXref itself and is not checked.
+	 *
+	 * @param array &$pParamHash see LibertyXref::verify()
+	 * @return bool true on success
+	 */
+	public function storeXref( &$pParamHash ): bool {
+		$item = (string)( $pParamHash['item'] ?? '' );
+		if( $item === '' && BitBase::verifyId( $pParamHash['xref_id'] ?? null ) ) {
+			$item = (string)$this->mDb->getOne( "SELECT `item` FROM `".BIT_DB_PREFIX."liberty_xref` WHERE `xref_id` = ?", [ (int)$pParamHash['xref_id'] ] );
+		}
+		if( $item === 'SUP' && isset( $pParamHash['xkey'] ) ) {
+			$code = trim( (string)$pParamHash['xkey'] );
+			if( $code !== '' && ( $error = self::barcodeError( $code, (int)( $pParamHash['xref_id'] ?? 0 ) ) ) !== '' ) {
+				$this->mErrors['sup_barcode'] = $error;
+				return false;
+			}
+		}
+		return parent::storeXref( $pParamHash );
 	}
 
 	/**

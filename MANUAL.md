@@ -154,6 +154,12 @@ and Waitrose over time), `xref` = the supplier's Contact `content_id`, `xkey`=Pr
 `list_xref.tpl` — a supplier row needs Supplier/Price/Note columns, not the generic Type/Value/
 Notes shape.
 
+**Product Code is a barcode.** It is left empty when there is none; when given it must be 8 or 13 digits (a 12-digit UPC-A code
+is stored with a leading 0) with a correct check digit, and it is on one live supplier row only: a maker's barcode sits on the
+maker's own supplier row, and a barcode already held by any other live row is refused with that row's component named. The check
+is `FoodComponent::barcodeError()`, run from `FoodComponent::storeXref()`, so Add Supplier and the generic add and edit row pages
+all get it; an importer writing through `LibertyXref` directly is not checked.
+
 **`add_supplier.php`** bypasses `liberty/add_xref.php` entirely and writes the xref directly via
 `storeXref()` — the generic add-xref form has no way to set an `xref` (linked-content) field at
 all, for any package (see `liberty/MANUAL.md`'s "add_xref.php has no xref field" section for the
