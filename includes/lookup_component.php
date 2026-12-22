@@ -76,11 +76,20 @@ if( !empty( $_GET['pantry'] ) ) {
 // display_url (added 2026-08-25 for list_components.tpl's own dropdown): the
 // two receipt/assembly callers ignore it, same as the other harmless extra
 // fields noted above.
+//
+// With a shop selected (a receipt) the bracketed supplier is that shop's own SUP row, the one the receipt is for,
+// not whichever row the component happens to list first.
+$supplierShopSql = '';
+$supplierBind    = [];
+if( $shopId > 0 ) {
+	$supplierShopSql = ' AND x.xref = ?';
+	$supplierBind[]  = $shopId;
+}
 $rows = $gBitDb->getArray(
 	"SELECT FIRST 30 lc.content_id, lc.title,
 			( SELECT FIRST 1 sup.title FROM `".BIT_DB_PREFIX."liberty_xref` x
 			  JOIN `".BIT_DB_PREFIX."liberty_content` sup ON ( sup.content_id = x.xref )
-			  WHERE x.content_id = lc.content_id AND x.item = 'SUP' ) AS supplier,
+			  WHERE x.content_id = lc.content_id AND x.item = 'SUP'$supplierShopSql ) AS supplier,
 			( SELECT FIRST 1 u.xkey FROM `".BIT_DB_PREFIX."liberty_xref` u
 			  WHERE u.content_id = lc.content_id AND u.item IN ('WT','VOL')
 			    AND u.xkey IS NOT NULL AND u.xkey <> ''
@@ -92,7 +101,7 @@ $rows = $gBitDb->getArray(
 	 FROM `".BIT_DB_PREFIX."liberty_content` lc
 	 WHERE lc.content_type_guid=? AND LOWER(lc.title) LIKE ?$shopSql
 	 ORDER BY lc.title",
-	$bindVars
+	array_merge( $supplierBind, $bindVars )
 );
 
 foreach( $rows as &$row ) {
