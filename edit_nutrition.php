@@ -84,8 +84,8 @@ $scalarFields = [
 
 $existing = [];
 foreach( $gBitDb->getAll(
-	"SELECT `item`, `xref_id`, `xkey`, `data` FROM `".BIT_DB_PREFIX."liberty_xref`
-	 WHERE `content_id` = ? AND `item` IN ('CAL','FAT','CARB','SUGR','FIBR','PROT','SOD','5AD')",
+	"SELECT x.`item`, x.`xref_id`, x.`xkey`, x.`data` FROM `".BIT_DB_PREFIX."liberty_xref` x
+	 WHERE x.`content_id` = ? AND x.`item` IN ('CAL','FAT','CARB','SUGR','FIBR','PROT','SOD','5AD') AND ".LibertyXref::currentSql( 'x' ),
 	[ $gContent->mContentId ]
 ) as $row ) {
 	$existing[$row['item']] = $row;

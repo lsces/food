@@ -148,7 +148,7 @@ class FoodComponent extends LibertyContent {
 			   FROM `".BIT_DB_PREFIX."liberty_xref` x
 			   JOIN `".BIT_DB_PREFIX."liberty_content` lc ON lc.`content_id` = x.`content_id`
 			   LEFT JOIN `".BIT_DB_PREFIX."liberty_content` s ON s.`content_id` = x.`xref`
-			  WHERE x.`item` = 'SUP' AND x.`end_date` IS NULL AND x.`xref_id` <> ? AND x.`xkey` = ?",
+			  WHERE x.`item` = 'SUP' AND ".LibertyXref::currentSql( 'x' )." AND x.`xref_id` <> ? AND x.`xkey` = ?",
 			[ $pXrefId, $pCode ]
 		) ?: [];
 		foreach( $rows as &$row ) {
@@ -438,7 +438,7 @@ class FoodComponent extends LibertyContent {
 		if( $this->verifyId( $pListHash['sup'] ?? 0 ) ) {
 			$whereSql .= " AND EXISTS (
 				SELECT 1 FROM `".BIT_DB_PREFIX."liberty_xref` sx
-				WHERE sx.`content_id` = lc.`content_id` AND sx.`item` = 'SUP' AND sx.`xref` = ?
+				WHERE sx.`content_id` = lc.`content_id` AND sx.`item` = 'SUP' AND sx.`xref` = ? AND ".LibertyXref::currentSql( 'sx' )."
 			)";
 			$bindVars[] = (int)$pListHash['sup'];
 		}
@@ -447,7 +447,7 @@ class FoodComponent extends LibertyContent {
 
 		$selectSql .= ", (SELECT FIRST 1 shop.`title` FROM `".BIT_DB_PREFIX."liberty_xref` sx
 			INNER JOIN `".BIT_DB_PREFIX."liberty_content` shop ON ( shop.`content_id` = sx.`xref` )
-			WHERE sx.`content_id` = lc.`content_id` AND sx.`item` = 'SUP' ) AS `supplier_title`";
+			WHERE sx.`content_id` = lc.`content_id` AND sx.`item` = 'SUP' AND ".LibertyXref::currentSql( 'sx' )." ) AS `supplier_title`";
 		$selectSql .= ", (SELECT COUNT(*) FROM `".BIT_DB_PREFIX."liberty_xref` rx WHERE rx.`content_id` = lc.`content_id` AND rx.`item` = 'REM' AND rx.`xkey_ext` = 'REVIEW') AS `needs_review`";
 
 		$orderby = !empty( $pListHash['sort_mode'] )
@@ -620,7 +620,7 @@ class FoodComponent extends LibertyContent {
 			"SELECT x.`content_id`, x.`item`, x.`xkey`, x.`data`
 				FROM `".BIT_DB_PREFIX."liberty_xref` x
 				JOIN `".BIT_DB_PREFIX."liberty_xref_item` s ON s.`item` = x.`item` AND s.`content_type_guid` = '".FOODCOMPONENT_CONTENT_TYPE_GUID."'
-				WHERE x.`content_id` IN ($placeholders) AND x.`item` IN ('CAL','PROT','CARB','FIBR','SUGR','SOD','FAT','5AD')",
+				WHERE x.`content_id` IN ($placeholders) AND x.`item` IN ('CAL','PROT','CARB','FIBR','SUGR','SOD','FAT','5AD') AND ".LibertyXref::currentSql( 'x' ),
 			array_map( 'intval', $pContentIds )
 		);
 		foreach( $rows as $row ) {

@@ -524,7 +524,7 @@ class FoodAssembly extends LibertyContent {
 					x.`xkey_ext` AS rem_restock_amount, x.`xorder`,
 					lc.`title` AS component_title,
 					( SELECT FIRST 1 u.`item` FROM `".BIT_DB_PREFIX."liberty_xref` u
-						WHERE u.`content_id` = x.`xref` AND u.`item` IN ('WT','VOL')
+						WHERE u.`content_id` = x.`xref` AND u.`item` IN ('WT','VOL') AND ".LibertyXref::currentSql( 'u' )."
 						ORDER BY CASE u.`item` WHEN 'VOL' THEN 0 ELSE 1 END ) AS unit_item
 				FROM `".BIT_DB_PREFIX."liberty_xref` x
 				JOIN `".BIT_DB_PREFIX."liberty_content` lc ON ( lc.`content_id` = x.`xref` )

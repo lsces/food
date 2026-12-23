@@ -11,6 +11,7 @@ namespace Bitweaver\Food;
 
 use Bitweaver\BitBase;
 use Bitweaver\Liberty\LibertyContent;
+use Bitweaver\Liberty\LibertyXref;
 
 require_once '../kernel/includes/setup_inc.php';
 
@@ -46,7 +47,7 @@ $supSql = '';
 if( $supId ) {
 	$supSql = " AND EXISTS (
 		SELECT 1 FROM `".BIT_DB_PREFIX."liberty_xref` sx
-		WHERE sx.`content_id` = lc.`content_id` AND sx.`item` = 'SUP' AND sx.`xref` = ?
+		WHERE sx.`content_id` = lc.`content_id` AND sx.`item` = 'SUP' AND sx.`xref` = ? AND ".LibertyXref::currentSql( 'sx' )."
 	)";
 	$bindVars[] = $supId;
 }
@@ -77,10 +78,10 @@ $rows = $gBitDb->getAll(
 			base.`xkey_ext` AS sgl_note,
 			(SELECT FIRST 1 shop.`title` FROM `".BIT_DB_PREFIX."liberty_xref` sx
 			 INNER JOIN `".BIT_DB_PREFIX."liberty_content` shop ON ( shop.`content_id` = sx.`xref` )
-			 WHERE sx.`content_id` = lc.`content_id` AND sx.`item` = 'SUP') AS supplier_title
+			 WHERE sx.`content_id` = lc.`content_id` AND sx.`item` = 'SUP' AND ".LibertyXref::currentSql( 'sx' ).") AS supplier_title
 		FROM `".BIT_DB_PREFIX."liberty_content` lc
 		JOIN `".BIT_DB_PREFIX."liberty_xref` rem ON ( rem.`content_id` = lc.`content_id` AND rem.`item` = 'REM' )
-		LEFT JOIN `".BIT_DB_PREFIX."liberty_xref` base ON ( base.`content_id` = lc.`content_id` AND base.`item` IN ('WT','VOL') AND base.`end_date` IS NULL )
+		LEFT JOIN `".BIT_DB_PREFIX."liberty_xref` base ON ( base.`content_id` = lc.`content_id` AND base.`item` IN ('WT','VOL') AND ".LibertyXref::currentSql( 'base' )." )
 	 WHERE lc.`content_type_guid` = 'foodcomponent'
 	   AND rem.`xkey` SIMILAR TO '[0-9]+([.][0-9]+)?' AND CAST(rem.`xkey` AS DOUBLE PRECISION) > 0
 	   $findSql

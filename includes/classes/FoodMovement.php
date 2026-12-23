@@ -20,6 +20,7 @@
 namespace Bitweaver\Food;
 
 use Bitweaver\Liberty\LibertyContent;
+use Bitweaver\Liberty\LibertyXref;
 
 defined( 'FOODMOVEMENT_CONTENT_TYPE_GUID' ) || define( 'FOODMOVEMENT_CONTENT_TYPE_GUID', 'foodmovement' );
 
@@ -473,7 +474,7 @@ class FoodMovement extends LibertyContent {
 			"SELECT x.`xref_id`, x.`item`, x.`xref` AS component_content_id, x.`xkey` AS quantity, x.`xorder`,
 					lc.`title` AS component_title,
 					(SELECT FIRST 1 s.`xkey_ext` FROM `".BIT_DB_PREFIX."liberty_xref` s
-					 WHERE s.`content_id` = x.`xref` AND s.`item` IN ('WT','VOL') AND s.`end_date` IS NULL) AS sgl_note
+					 WHERE s.`content_id` = x.`xref` AND s.`item` IN ('WT','VOL') AND ".LibertyXref::currentSql( 's' ).") AS sgl_note
 				FROM `".BIT_DB_PREFIX."liberty_xref` x
 				JOIN `".BIT_DB_PREFIX."liberty_content` lc ON ( lc.`content_id` = x.`xref` )
 				WHERE x.`content_id` = ? AND x.`item` IN ('".implode( "','", self::QUANTITY_ITEMS )."')
