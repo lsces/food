@@ -7,9 +7,6 @@
 				{if $gContent->hasExpungePermission()}
 					<a title="{tr}Delete Food Item{/tr}" href="{$smarty.const.FOOD_PKG_URL}edit_component.php?content_id={$gContent->mContentId}&amp;delete=1" onclick="return confirm('{tr}Are you sure you want to delete this food item, with its suppliers, nutrition and stock? Only an item no meal or receipt uses can be deleted.{/tr}')">{biticon ipackage="icons" iname="user-trash" iexplain="Delete Food Item"}</a>
 				{/if}
-				{if $gContent->isFlaggedForReview()}
-					<a title="{tr}Mark review done{/tr}" href="edit_component.php?content_id={$gContent->mContentId}&amp;clear_review=1">{biticon ipackage="icons" iname="dialog-ok-apply" iexplain="Mark review done"}</a>
-				{/if}
 			</div>
 		{/if}
 		<h1>{tr}Edit Food Item{/tr}{if $gContent->isValid()}: {$gContent->getTitle()|escape}{/if}</h1>

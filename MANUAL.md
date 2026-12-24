@@ -134,10 +134,8 @@ Entirely separate axis from nutrition. Registered items:
     (`FoodAssembly::removeItem()`, `expunge()`) restocks exactly what was really taken, not the
     nominal logged quantity. This is what makes "delete a meal that was logged against an already-
     empty pantry" correctly restock nothing, instead of crediting stock that was never there.
-- **`REM`'s `xkey_ext` also carries a review-status tag** (`'REVIEW'` = still needs curation,
-  cleared by hand once fixed) — a second, unrelated use of the same spare column, not to be
-  confused with the pantry balance itself. `data` (on `liberty_content`, not the `REM` row) is a
-  free-text curation note, decoupled from that status.
+- **`REM`'s `xkey_ext`** is a free-text note on the stock row. `data` (on `liberty_content`, not
+  the `REM` row) holds the importer's curation note, the reason a component needs a look.
 
 ### Shops (the `food` list)
 
@@ -174,14 +172,6 @@ in the title (`"Ice cream sandwich (Gelatelli)"`) to a real `SUP` xref via an ex
 (`Chef Select`/`Chef select`→Lidl, `By Sainsbury's`→Sainsbury's, `M&S Food`→Marks & Spencer, etc.)
 — restaurant/takeaway chains and manufacturer brands are deliberately not resolved this way, left
 for manual curation.
-
-### Review/curation flag
-
-`REM`'s `xkey_ext = 'REVIEW'` (see above) is the outstanding-work marker, set by the importer on
-import, cleared by hand via `edit_component.tpl`'s tick floaticon (`clear_review=1` →
-`FoodComponent::clearReviewFlag()`) once actually fixed. `list_review.php` is the live progress
-report — joins components against their `REM` xref, ranks by how many diary `FoodAssembly` rows
-reference each one (highest-impact fixes surface first), not a static export.
 
 ## FoodAssembly
 

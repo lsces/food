@@ -19,13 +19,8 @@
  * Rows without a usable weight/volume basis still get nutrition imported under an
  * assumed 100g/ml basis (rough data beats none), but get no WT/VOL marker (an assumed
  * basis doesn't actually tell us weight vs volume) — flagged in curation_needed.csv,
- * with the reason written to the component's
- * own liberty_content.data (visible on view_component.php) and a bare REM xref row
- * (flag-only, no data payload) marking it. xkey_ext='REVIEW' is the outstanding-work
- * flag itself — "this needs review" — set by the importer at import time and cleared
- * by hand (edit_component.tpl's tick floaticon) once a component is actually fixed;
- * see list_review.php's own docblock for the full semantics. Missing FIBR gets the
- * same treatment.
+ * with the reason written to the component's own liberty_content.data (visible on
+ * view_component.php). Missing FIBR gets the same treatment.
  *
  * @package food
  */
@@ -350,10 +345,7 @@ function foodImportFoodInfoRow( array $pRow, int $pRowNum, array &$pResult, bool
 	// line breaks itself via nl2br at display time — hand-written HTML here would just
 	// show up as literal escaped tags) via the SAME store() call as title/created/
 	// last_modified below — not REM's own data field, which was only ever a stopgap
-	// before this became the settled convention (see project_food_package_scoping
-	// memory, "REM's xkey_ext/data split"). REM itself gets a flag row further down
-	// (no data payload, that's on liberty_content.data) with xkey_ext='REVIEW' — the
-	// outstanding-work flag itself, "this needs review", not "reviewed and accepted".
+	// before this became the settled convention.
 	$pHash = [ 'title' => $title ];
 	if( $createTime !== null ) {
 		$pHash['created'] = $createTime;
@@ -516,20 +508,5 @@ function foodImportFoodInfoRow( array $pRow, int $pRowNum, array &$pResult, bool
 	}
 	if( $vit ) {
 		$storeXref( 'VIT', null, null, json_encode( $vit ) );
-	}
-
-	// FIBR-missing and no-usable-basis curation checks + the note itself are computed
-	// up front now (folded into the single store() call above) — REM just needs the
-	// flag row itself here. xkey_ext='REVIEW' is the outstanding-work flag itself,
-	// "this needs review", not "reviewed and accepted" (confirmed with the author
-	// 2026-08-16 after a few rounds of me having the polarity backwards; renamed from
-	// 'CORRECT' 2026-08-17, ambiguous as "this is correct"). list_review.php's query
-	// finds outstanding work by this flag directly (xkey_ext='REVIEW'), so a fresh
-	// import against a known export correctly re-flags every row still needing a
-	// look — that's the real, expected to-do list, not something that starts empty.
-	// Clearing the flag (edit_component.tpl's tick floaticon) is the only thing that
-	// marks a component done, same as Gelatelli's WT/PCK fix.
-	if( $curationNotes ) {
-		$storeXref( 'REM', null, 'REVIEW' );
 	}
 }

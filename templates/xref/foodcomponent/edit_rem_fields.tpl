@@ -1,8 +1,7 @@
 {* Fields for a component's Remaining stock (REM). REM is stored in g/ml. For a counted component (its WT/VOL record
    has a "Counted as" note and a portion weight) the box takes a count, fractions allowed, and FoodComponent::
    storeXref() saves it as count x portion weight; xkey_shown is the count as displayed, so an untouched box leaves
-   the stored weight alone. For any other component the box is the plain weight or volume. Notes (xkey_ext) carries
-   the REVIEW marker as before. *}
+   the stored weight alone. For any other component the box is the plain weight or volume. *}
 {strip}
 {assign var=xid value=$xid|default:''}
 {assign var=stockUnit value=$gContent->getStockUnit()}

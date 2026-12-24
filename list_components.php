@@ -1,7 +1,6 @@
 <?php
 /**
- * Every FoodComponent, not just the ones flagged for review — see list_review.php
- * for that narrower queue view.
+ * Every FoodComponent.
  *
  * @package food
  */

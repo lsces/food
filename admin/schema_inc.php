@@ -203,18 +203,8 @@ $xrefTypes[] = "INSERT INTO `{$X}liberty_xref_group` (`x_group`,`content_type_gu
 $xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,`x_group`,`cross_ref_title`,`multiple`,`role_id`,`cross_ref_href`,`template`,`data`) VALUES ('WT', 'foodcomponent','quantity','Weight per unit (g)',           -2,3,'','unit', NULL)";
 $xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,`x_group`,`cross_ref_title`,`multiple`,`role_id`,`cross_ref_href`,`template`,`data`) VALUES ('VOL','foodcomponent','quantity','Volume per unit (ml)',          -2,3,'','unit', NULL)";
 $xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,`x_group`,`cross_ref_title`,`multiple`,`role_id`,`cross_ref_href`,`template`,`data`) VALUES ('PCK','foodcomponent','quantity','Pack size',            0,3,'','value',NULL)";
-// REM is also doing double duty until FoodMovement/stocktake actually needs its
-// numeric value: `xkey_ext` holds an outstanding-work tag — 'REVIEW' means "this
-// needs review" (set by the importer, cleared by hand via edit_component.tpl's
-// tick floaticon once fixed), not "reviewed and fixed" — otherwise-spare column, no
-// reason to add a dedicated xref item just for a status word. (Was 'CORRECT' until
-// 2026-08-17 — renamed, it read ambiguously as "this is correct" rather than "needs
-// correcting".) `data` (on liberty_content, not REM itself) is a free-text note,
-// completely decoupled from that status — starts as the food_info importer's own
-// curation flag (no gram basis, missing FIBR) but can be edited/replaced with any
-// manual note at any time without affecting anything, since list_review.php only
-// ever reads `xkey_ext` to decide what's still outstanding, never the note's
-// content.
+// REM's `xkey_ext` is a free-text note on the stock row. The reason a component needs a look (the
+// importer's curation notes) lives in `data` on liberty_content, not on REM.
 $xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,`x_group`,`cross_ref_title`,`multiple`,`role_id`,`cross_ref_href`,`template`,`data`) VALUES ('REM','foodcomponent','quantity','Remaining stock',      0,3,'','value',NULL)";
 
 // ── supplier group, its own tab (sort_order=2, right after quantity) — corrects the

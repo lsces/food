@@ -50,9 +50,8 @@ Deliberately **not** imported (for now, or possibly ever):
 
 Data quality varies a lot by food item — Samsung's own figures are missing or unreliable for a
 meaningful chunk of entries (no usable serving weight, missing fibre, etc.). Rather than silently
-importing bad data, anything importer notices as suspect gets flagged for a human to review later,
-with an on-screen note of what's wrong. Reviewing the flagged list down over time is expected, not
-a one-off cleanup pass.
+importing bad data, anything importer notices as suspect gets a note on the component saying
+what's wrong, for a human to look at later.
 
 ## What's built so far
 

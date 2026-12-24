@@ -423,7 +423,7 @@ class FoodMovement extends LibertyContent {
 	 * $pDelta if the component doesn't have one yet (e.g. first-ever receipt for
 	 * a component the importer never flagged). Only $pDelta and
 	 * $pComponentContentId's own current xkey are touched — any existing
-	 * xkey_ext (e.g. a still-outstanding REVIEW flag) is left alone, since
+	 * xkey_ext (the Notes text) is left alone, since
 	 * associateUpdate() only writes the columns present in the hash passed to
 	 * LibertyXref::store().
 	 *

@@ -53,19 +53,6 @@ if( !$gContent->isValid() && !empty( $_REQUEST['title'] ) ) {
 
 $gContent->loadXrefInfo();
 
-// Tick floaticon on edit_component.tpl — one-click clear of the outstanding-
-// review flag (see list_review.php's docblock). Needs loadXrefInfo() already
-// called above (getReviewXrefId() reads $gContent->mXrefInfo rather than
-// re-querying). Redirects back to the read-only view on success, same as a
-// normal save.
-if( !empty( $_REQUEST['clear_review'] ) && $gContent->isValid() ) {
-	$gContent->verifyUpdatePermission();
-	if( $gContent->clearReviewFlag() ) {
-		header( 'Location: '.$gContent->getDisplayUrl() );
-		die;
-	}
-}
-
 // Merge a duplicate into another component — see FoodComponent::mergeInto()'s
 // docblock. Destructive (permanently deletes this component), so gated behind
 // expunge permission and a confirm step, same pattern as edit_movement.php's
