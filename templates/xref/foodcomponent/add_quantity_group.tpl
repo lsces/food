@@ -30,6 +30,7 @@ document.addEventListener('DOMContentLoaded', function() {
 {assign var=hasUnit value=false}
 {if $hasWt || $hasVol}{assign var=hasUnit value=true}{/if}
 {assign var=hasRem value=isset($xrefTypeList.list.REM)}
+{assign var=stockUnit value=$gContent->getStockUnit()}
 <div class="edit liberty">
 	<div class="header">
 		<h1>{tr}Add Quantity{/tr}: {$gContent->getTitle()|escape}</h1>
@@ -90,7 +91,7 @@ document.addEventListener('DOMContentLoaded', function() {
 					{formlabel label="Remaining stock" for="qty_rem_xkey"}
 					{forminput}
 						<input type="text" class="form-control input-small" name="xkey" id="qty_rem_xkey" value="{$smarty.request.xkey|default:''|escape}"{if $hasUnit} disabled="disabled"{/if} />
-						{if $gContent->getStockUnit().counted}
+						{if $stockUnit.counted}
 							{formhelp note="What is left in the pantry now, as a count of the item, fractions allowed. It is saved as the weight."}
 						{else}
 							{formhelp note="What is left in the pantry now, in the same unit as the weight or volume (grams or millilitres)."}
