@@ -396,6 +396,8 @@ class FoodAssembly extends LibertyContent {
 	 * or a large correction could clamp differently than reversing-then-
 	 * reapplying actually would.
 	 *
+	 * For a counted component (see FoodComponent::stockUnitFor()) only the line's weight changes: stock is left alone.
+	 *
 	 * @param  int   $pXrefId
 	 * @param  float $pNewQuantity  Must be positive, in the component's own base
 	 *                              unit (grams/ml) — same convention addItem() uses.
@@ -408,6 +410,20 @@ class FoodAssembly extends LibertyContent {
 		$row = $this->getOwnedXrefRow( $pXrefId );
 		if( !$row ) {
 			return false;
+		}
+		// A counted component's stock was taken off in portions when the line was added, so correcting the weight
+		// here is for the day's nutrition only: stock and the line's stored stock figure (xkey_ext, what a delete
+		// restocks) stay as they are. Only a weight-only component has its stock corrected, below.
+		if( FoodComponent::stockUnitFor( (int)$row['xref'] )['counted'] ) {
+			$xref  = new LibertyXref();
+			$pHash = [
+				'xref_id'    => $pXrefId,
+				'content_id' => $this->mContentId,
+				'item'       => $row['item'],
+				'xref'       => (int)$row['xref'],
+				'xkey'       => (string)$pNewQuantity,
+			];
+			return $xref->store( $pHash );
 		}
 		$this->StartTrans();
 		$movement = new FoodMovement();

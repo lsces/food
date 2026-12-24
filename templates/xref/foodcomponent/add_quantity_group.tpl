@@ -90,7 +90,11 @@ document.addEventListener('DOMContentLoaded', function() {
 					{formlabel label="Remaining stock" for="qty_rem_xkey"}
 					{forminput}
 						<input type="text" class="form-control input-small" name="xkey" id="qty_rem_xkey" value="{$smarty.request.xkey|default:''|escape}"{if $hasUnit} disabled="disabled"{/if} />
-						{formhelp note="What is left in the pantry now, in the same unit as the weight or volume (grams or millilitres)."}
+						{if $gContent->getStockUnit().counted}
+							{formhelp note="What is left in the pantry now, as a count of the item, fractions allowed. It is saved as the weight."}
+						{else}
+							{formhelp note="What is left in the pantry now, in the same unit as the weight or volume (grams or millilitres)."}
+						{/if}
 					{/forminput}
 				</div>
 			</div>

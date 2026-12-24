@@ -20,6 +20,23 @@ global $gBitSystem, $gBitSmarty, $gBitDb;
 $gBitSystem->verifyPackage( 'food' );
 $gBitSystem->verifyPermission( 'p_food_view' );
 
+// edit=y + update permission unlocks the per-row Clear button, the same switch as health's list_item.php; requested
+// without permission it silently degrades to view-only rather than error, since it is a URL switch a viewer could
+// stumble onto.
+$editRequested = !empty( $_REQUEST['edit'] );
+$canEditMode   = $gBitUser->hasPermission( 'p_food_update' );
+$editMode      = $editRequested && $canEditMode;
+
+// Quantity box (edit mode): one row's stock set from what was typed, in the units the list shows (a count for a
+// counted item, g/ml otherwise); FoodComponent::storeStockQuantity() converts a count to g/ml. A value that is not a
+// non-negative number is ignored (the box also carries a pattern, so the browser refuses it first).
+if( !empty( $_POST['save_qty'] ) && is_numeric( $_POST['save_qty'] ) ) {
+	$gBitSystem->verifyPermission( 'p_food_update' );
+	FoodComponent::storeStockQuantity( (int)$_POST['save_qty'], (string)( $_POST['qty'] ?? '' ) );
+	header( 'Location: '.FOOD_PKG_URL.'list_pantry.php'.( !empty( $_SERVER['QUERY_STRING'] ) ? '?'.$_SERVER['QUERY_STRING'] : '' ) );
+	die;
+}
+
 // Clear button — zero an item's REM when it was never recorded as used (stock that
 // never cleared through a meal). Goes through the xref helper, not raw SQL, so the
 // change keeps its history row.
@@ -115,9 +132,13 @@ unset( $row );
 $listHash['page_records'] = count( $rows );
 if( $find !== '' ) $listHash['listInfo']['parameters']['find'] = $find;
 if( $supId )        $listHash['listInfo']['parameters']['sup']  = $supId;
+if( $editMode )     $listHash['listInfo']['parameters']['edit'] = 'y';
 BitBase::postGetList( $listHash );
 
 $gBitSmarty->assign( 'pantryList', $rows );
+$gBitSmarty->assign( 'canEditMode',   $canEditMode );
+$gBitSmarty->assign( 'editRequested', $editRequested );
+$gBitSmarty->assign( 'editMode',      $editMode );
 $gBitSmarty->assign( 'listInfo',   $listHash['listInfo'] );
 $gBitSmarty->assign( 'find',       $find );
 

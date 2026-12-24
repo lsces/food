@@ -18,6 +18,8 @@
 						</select>
 					</div>
 					<button type="submit" class="btn btn-default btn-sm">{tr}Search{/tr}</button>
+					{if $editRequested}<input type="hidden" name="edit" value="y" />{/if}
+					{if $canEditMode}<button type="submit" class="btn btn-default btn-sm" name="edit" value="{if $editRequested}{else}y{/if}">{if $editRequested}{tr}Exit Edit{/tr}{else}{tr}Edit{/tr}{/if}</button>{/if}
 				</div>
 			</form>
 		</div>
@@ -31,15 +33,26 @@
 					<th>{tr}Food Item{/tr}</th>
 					<th>{tr}In stock{/tr}</th>
 					<th>{tr}Note{/tr}</th>
+					{if $editMode}<th>{tr}Action{/tr}</th>{/if}
 				</tr>
 			</thead>
 			<tbody>
 				{foreach from=$pantryList item=p}
 					<tr>
 						<td><a href="{$p.display_url|escape}">{$p.title|escape}</a>{if $p.supplier_title} [{$p.supplier_title|escape}]{/if}</td>
+						{if $editMode}
+						<td class="text-nowrap">
+							{form class="form-inline" action="{$smarty.server.REQUEST_URI|escape}"}
+								<input type="hidden" name="save_qty" value="{$p.content_id}" />
+								<input type="text" inputmode="decimal" class="input-sm" size="6" name="qty" value="{$p.display_quantity|escape}" pattern="[0-9]+([.][0-9]+)?" required="required" />{$p.display_unit|escape}
+								<button type="submit" class="btn btn-link btn-xs" title="{tr}Save quantity{/tr}">{biticon ipackage="icons" iname="document-save" iexplain="Save quantity"}</button>
+							{/form}
+						</td>
+						{else}
 						<td>{$p.display_quantity|escape}{$p.display_unit|escape}</td>
+						{/if}
 						<td>{$p.note|escape}</td>
-						{if $gBitUser->hasPermission('p_food_update')}
+						{if $editMode}
 						<td>
 							{form class="form-inline" action="{$smarty.server.REQUEST_URI|escape}"}
 								<input type="hidden" name="clear_rem" value="{$p.content_id}" />

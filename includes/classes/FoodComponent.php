@@ -178,6 +178,24 @@ class FoodComponent extends LibertyContent {
 				return false;
 			}
 		}
+		if( $item === 'REM' && isset( $pParamHash['xkey'] ) && trim( (string)$pParamHash['xkey'] ) !== '' ) {
+			// The grid forms post a counted component's Remaining stock as a count (REM itself is g/ml); movements,
+			// meals and the pantry write REM through upsertXrefByContentId() and never come this way. A box left as
+			// displayed (xkey_shown) keeps the stored weight, so editing only the notes does not round the stock.
+			$unit = self::stockUnitFor( (int)( $pParamHash['content_id'] ?? $this->mContentId ) );
+			if( $unit['counted'] ) {
+				$typed = trim( (string)$pParamHash['xkey'] );
+				if( isset( $pParamHash['xkey_shown'] ) && trim( (string)$pParamHash['xkey_shown'] ) === $typed ) {
+					unset( $pParamHash['xkey'] );
+				} elseif( !preg_match( '/^[0-9]+([.][0-9]+)?$/', $typed ) ) {
+					$this->mErrors['rem_count'] = KernelTools::tra( 'Remaining stock must be a number of items, for example 2 or 0.5.' );
+					return false;
+				} else {
+					$pParamHash['xkey'] = rtrim( rtrim( number_format( (float)$typed * $unit['portion'], 2, '.', '' ), '0' ), '.' );
+				}
+			}
+			unset( $pParamHash['xkey_shown'] );
+		}
 		return parent::storeXref( $pParamHash );
 	}
 
@@ -304,6 +322,56 @@ class FoodComponent extends LibertyContent {
 	 */
 	public static function countNote( ?array $pBaseRow ): string {
 		return trim( (string)( $pBaseRow['xkey_ext'] ?? '' ) );
+	}
+
+	/**
+	 * How this component's Remaining stock is measured, for the REM item templates: the WT/VOL record's unit
+	 * ('g' or 'ml'), its per-unit amount (the portion weight) and its "Counted as" note. A component is counted when
+	 * it has a note and a portion weight; REM itself is always stored in g/ml.
+	 *
+	 * @return array{counted: bool, portion: float, note: string, unit: string}
+	 */
+	public function getStockUnit(): array {
+		return $this->isValid() ? self::stockUnitFor( (int)$this->mContentId ) : self::stockUnitFor( 0 );
+	}
+
+	/**
+	 * getStockUnit() for a component given by id, without loading it.
+	 *
+	 * @return array{counted: bool, portion: float, note: string, unit: string}
+	 */
+	public static function stockUnitFor( int $pContentId ): array {
+		$base    = $pContentId ? LibertyContent::lookupXrefByItem( $pContentId, [ 'WT', 'VOL' ], FOODCOMPONENT_CONTENT_TYPE_GUID ) : null;
+		$portion = is_numeric( $base['xkey'] ?? null ) ? (float)$base['xkey'] : 0.0;
+		$note    = self::countNote( $base );
+		return [
+			'counted' => $note !== '' && $portion > 0,
+			'portion' => $portion,
+			'note'    => $note,
+			'unit'    => match( $base['item'] ?? '' ) { 'WT' => 'g', 'VOL' => 'ml', default => '' },
+		];
+	}
+
+	/**
+	 * Set a component's Remaining stock from what was typed in the stock box: a count for a counted component,
+	 * grams or ml for any other. REM is stored in g/ml, so a count is multiplied by the portion weight. Only an
+	 * existing REM row is changed, through the xref helper like the pantry's Clear button.
+	 *
+	 * @param int    $pContentId  the component
+	 * @param string $pValue      a non-negative number, as typed
+	 * @return bool  false when the value is not a sensible number, or the component has no REM row
+	 */
+	public static function storeStockQuantity( int $pContentId, string $pValue ): bool {
+		$pValue = trim( $pValue );
+		if( !preg_match( '/^[0-9]+([.][0-9]+)?$/', $pValue ) || (float)$pValue > 10000000 ) {
+			return false;
+		}
+		if( !LibertyContent::lookupXrefByItem( $pContentId, 'REM', FOODCOMPONENT_CONTENT_TYPE_GUID ) ) {
+			return false;
+		}
+		$unit  = self::stockUnitFor( $pContentId );
+		$value = (float)$pValue * ( $unit['counted'] ? $unit['portion'] : 1.0 );
+		return LibertyContent::upsertXrefByContentId( $pContentId, 'REM', [ 'xkey' => rtrim( rtrim( number_format( $value, 2, '.', '' ), '0' ), '.' ) ] );
 	}
 
 	/**
