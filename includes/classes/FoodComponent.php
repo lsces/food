@@ -179,13 +179,15 @@ class FoodComponent extends LibertyContent {
 			}
 		}
 		if( $item === 'REM' && isset( $pParamHash['xkey'] ) && trim( (string)$pParamHash['xkey'] ) !== '' ) {
-			// The grid forms post a counted component's Remaining stock as a count (REM itself is g/ml); movements,
-			// meals and the pantry write REM through upsertXrefByContentId() and never come this way. A box left as
-			// displayed (xkey_shown) keeps the stored weight, so editing only the notes does not round the stock.
+			// The 'rem' item template (edit_rem_fields.tpl) posts a counted component's Remaining stock as a count
+			// (REM itself is g/ml) and says so by also posting xkey_shown, the count as displayed. Any other form
+			// posts grams and is saved as typed. Movements, meals and the pantry write REM through
+			// upsertXrefByContentId() and never come this way. A box left as displayed keeps the stored weight, so
+			// editing only the notes does not round the stock.
 			$unit = self::stockUnitFor( (int)( $pParamHash['content_id'] ?? $this->mContentId ) );
-			if( $unit['counted'] ) {
+			if( $unit['counted'] && isset( $pParamHash['xkey_shown'] ) ) {
 				$typed = trim( (string)$pParamHash['xkey'] );
-				if( isset( $pParamHash['xkey_shown'] ) && trim( (string)$pParamHash['xkey_shown'] ) === $typed ) {
+				if( trim( (string)$pParamHash['xkey_shown'] ) === $typed ) {
 					unset( $pParamHash['xkey'] );
 				} elseif( !preg_match( '/^[0-9]+([.][0-9]+)?$/', $typed ) ) {
 					$this->mErrors['rem_count'] = KernelTools::tra( 'Remaining stock must be a number of items, for example 2 or 0.5.' );
