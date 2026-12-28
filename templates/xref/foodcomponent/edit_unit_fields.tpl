@@ -8,6 +8,16 @@
    The record's free-text `data` is not shown or touched. *}
 {strip}
 {assign var=xid value=$xid|default:''}
+{if $xrefInfo.xref_id|default:''}
+<div class="form-group">
+	{formlabel label="Measured by"}
+	{forminput}
+		<label class="radio-inline"><input type="radio" name="measured_as" value="WT"{if $xrefInfo.item eq 'WT'} checked="checked"{/if} /> {tr}Weight (g){/tr}</label>
+		<label class="radio-inline"><input type="radio" name="measured_as" value="VOL"{if $xrefInfo.item eq 'VOL'} checked="checked"{/if} /> {tr}Volume (ml){/tr}</label>
+		{formhelp note="Changing this replaces the stored record with the other kind; the old one goes to History."}
+	{/forminput}
+</div>
+{/if}
 <div class="form-group">
 	{formlabel label=$xrefInfo.template_title for="`$xid`xkey"}
 	{forminput}

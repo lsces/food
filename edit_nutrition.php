@@ -166,16 +166,10 @@ if( !empty( $_REQUEST['fSaveNutrition'] ) ) {
 		$xref->store( $pHash );
 	}
 
-	// SOD — same salt-priority conversion as liberty/edit_xref.php's own
-	// sod_salt/sod_sodium handling (a Food-specific hook there); replicated here
-	// since this page bypasses that controller entirely.
-	$salt   = trim( (string)( $_REQUEST['sod_salt'] ?? '' ) );
-	$sodium = trim( (string)( $_REQUEST['sod_sodium'] ?? '' ) );
-	$sodVal = null;
-	if( $salt !== '' && is_numeric( $salt ) ) {
-		$sodVal = (string)(int)round( (float)$salt / 2.5 * 1000 );
-	} elseif( $sodium !== '' && is_numeric( $sodium ) ) {
-		$sodVal = $sodium;
+	// SOD — salt when given, else sodium (FoodComponent::sodiumFromForm); this page writes through LibertyXref directly
+	$sodVal = FoodComponent::sodiumFromForm( (string)( $_REQUEST['sod_salt'] ?? '' ), (string)( $_REQUEST['sod_sodium'] ?? '' ) );
+	if( !is_numeric( $sodVal ) ) {
+		$sodVal = null;
 	}
 	if( $sodVal !== null ) {
 		$pHash = [ 'content_id' => $gContent->mContentId, 'item' => 'SOD', 'xkey' => $sodVal ];

@@ -203,6 +203,22 @@ class FoodComponent extends LibertyContent {
 				return false;
 			}
 		}
+		$measuredAs = (string)( $pParamHash['measured_as'] ?? '' );
+		unset( $pParamHash['measured_as'] );
+		if( in_array( $item, [ 'WT', 'VOL' ], true ) && in_array( $measuredAs, [ 'WT', 'VOL' ], true ) && $measuredAs !== $item
+			&& BitBase::verifyId( $pParamHash['xref_id'] ?? null ) ) {
+			// edit_unit_fields.tpl lets a stored weight become a volume (or the reverse). WT and VOL are VERSIONED and EXCLUSIVE, so
+			// this is a save of the other item: the old row is archived (History keeps the weight it was) and the new one is live
+			$pParamHash['item']     = $measuredAs;
+			$pParamHash['fAddXref'] = 1;
+			unset( $pParamHash['xref_id'] );
+			$item = $measuredAs;
+		}
+		if( isset( $pParamHash['sod_salt'] ) || isset( $pParamHash['sod_sodium'] ) ) {
+			// the SOD form (edit_sod_fields.tpl) takes the UK-label salt figure or sodium directly
+			$pParamHash['xkey'] = self::sodiumFromForm( (string)( $pParamHash['sod_salt'] ?? '' ), (string)( $pParamHash['sod_sodium'] ?? '' ) );
+			unset( $pParamHash['sod_salt'], $pParamHash['sod_sodium'] );
+		}
 		if( $item === 'REM' && isset( $pParamHash['xkey'] ) && trim( (string)$pParamHash['xkey'] ) !== '' ) {
 			// The 'rem' item template (edit_rem_fields.tpl) posts a counted component's Remaining stock as a count
 			// (REM itself is g/ml) and says so by also posting xkey_shown, the count as displayed. Any other form
@@ -224,6 +240,19 @@ class FoodComponent extends LibertyContent {
 			unset( $pParamHash['xkey_shown'] );
 		}
 		return parent::storeXref( $pParamHash );
+	}
+
+	/**
+	 * Sodium in mg per 100 g from the SOD form: the UK label's salt in grams when given (sodium = salt / 2.5), else the sodium typed.
+	 *
+	 * @return string  mg, or the sodium as typed ('' when neither was given)
+	 */
+	public static function sodiumFromForm( string $pSalt, string $pSodium ): string {
+		$salt = trim( $pSalt );
+		if( $salt !== '' && is_numeric( $salt ) ) {
+			return (string)(int)round( (float)$salt / 2.5 * 1000 );
+		}
+		return trim( $pSodium );
 	}
 
 	/**

@@ -123,7 +123,7 @@ $xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,
 $xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,`x_group`,`cross_ref_title`,`multiple`,`sort_order`,`role_id`,`cross_ref_href`,`template`,`data`) VALUES ('SUGR','foodcomponent','nutrition','Sugar (per 100g)',          16,4,3,'','mgg', NULL)";
 $xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,`x_group`,`cross_ref_title`,`multiple`,`sort_order`,`role_id`,`cross_ref_href`,`template`,`data`) VALUES ('FIBR','foodcomponent','nutrition','Fibre (per 100g)',          16,5,3,'','mgg', NULL)";
 $xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,`x_group`,`cross_ref_title`,`multiple`,`sort_order`,`role_id`,`cross_ref_href`,`template`,`data`) VALUES ('PROT','foodcomponent','nutrition','Protein (per 100g)',        16,6,3,'','mgg', NULL)";
-// SOD keeps its own 'sod' template code (drives edit_sod_item.tpl — accepts salt g or
+// SOD keeps its own 'sod' template code (drives edit_sod_fields.tpl — accepts salt g or
 // sodium mg, converting salt at save time). Now also has its own view_sod_item.tpl,
 // same threshold-formatting logic as 'mgg' above — no schema change needed for SOD
 // itself, the template code was already registered, it just had no view file before.
@@ -180,8 +180,7 @@ $xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,
 // doesn't apply here; WT (weight) is new, no food-related use has come up in Stock
 // itself yet either.
 //
-// The group's 'quantity' template gives its add form (templates/xref/foodcomponent/add_quantity_group.tpl)
-// weight-or-volume as one either/or choice, with Remaining stock separate; the tab's list is the generic one.
+// WT and VOL are EXCLUSIVE (and VERSIONED): saving one archives the other, and the generic add form says so beside the type.
 // MERGED 2026-10: the component-level SGL item is gone. Whether a component is counted in
 // whole units is now the "Counted as" note on its WT/VOL record (xkey_ext): a note means counted,
 // and it is also the label for one unit. WT/VOL use the 'unit' template so the amount and the note

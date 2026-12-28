@@ -36,7 +36,7 @@ curation rather than guessing.
 **Two tiers, by how the data is used**:
 - **Scalar xref_items** (own row, integer milligrams, `CAL` plain integer kcal): `CAL`, `PROT`,
   `CARB`, `FIBR`, `SUGR`, `SOD` (already mg-scale in `food_info`, not grams — no ×1000 needed).
-  `SOD` has its own `template='sod'` item template (`edit_sod_item.tpl`) accepting Salt (g) *or*
+  `SOD` has its own `template='sod'` item template (`edit_sod_fields.tpl`) accepting Salt (g) *or*
   Sodium (mg) — salt takes priority when both are filled, `sodium_mg = salt_g / 2.5 × 1000`
   (UK labels show salt, not sodium).
 
@@ -105,10 +105,9 @@ Entirely separate axis from nutrition. Registered items:
     as a count reads `12 × Ready Meal` (the note often starts with a number, so a plain space would give
     `12 12 slices`). Empty means tracked by
     weight/volume only. `FoodComponent::countNote()` is the one definition of "counted".
-  The Quantity tab's **Add** form (the group's `quantity` template, `add_quantity_group.tpl`) offers
-  these as one either/or choice - *Weight or volume per unit*, with Weight (g) / Volume (ml) radios,
-  the amount and the "Counted as" note - and, separately, *Remaining stock*. Choosing weight when volume
-  is stored (or the reverse) replaces it. Pack size and the retired count record are not offered.
+  The Quantity tab's **Add** form is the generic one: pick *Weight per unit (g)* or *Volume per unit (ml)* (with the amount
+  and the "Counted as" note) or *Remaining stock*. Weight and volume are either/or: when one is stored the form offers only the
+  other, and says *Saving this replaces* the stored one, which goes to History. Editing the stored record has the same choice, *Measured by* Weight or Volume, to change the kind and keep the amount.
   There used to be a separate component-level `SGL` record for this flag; it was folded into the
   weight/volume record in October 2026 (the old item is read-only, its archived records visible under History). The `SGL` item on a receipt
   *line* is a different thing and is unchanged.
