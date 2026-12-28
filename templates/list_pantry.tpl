@@ -33,7 +33,6 @@
 					<th>{tr}Food Item{/tr}</th>
 					<th>{tr}In stock{/tr}</th>
 					<th>{tr}Note{/tr}</th>
-					{if $editMode}<th>{tr}Action{/tr}</th>{/if}
 				</tr>
 			</thead>
 			<tbody>
@@ -52,17 +51,9 @@
 						<td>{$p.display_quantity|escape}{$p.display_unit|escape}</td>
 						{/if}
 						<td>{$p.note|escape}</td>
-						{if $editMode}
-						<td>
-							{form class="form-inline" action="{$smarty.server.REQUEST_URI|escape}"}
-								<input type="hidden" name="clear_rem" value="{$p.content_id}" />
-								<button type="submit" class="btn btn-link btn-xs" title="{tr}Clear from pantry{/tr}" onclick="return confirm('{tr}Clear this item from the pantry? Use this for stock that was used but never recorded.{/tr}');">{biticon ipackage="icons" iname="edit-clear" iexplain="Clear from pantry"}</button>
-							{/form}
-						</td>
-						{/if}
 					</tr>
 				{foreachelse}
-					<tr><td colspan="4" class="norecords">{tr}Nothing currently tracked as in stock.{/tr}</td></tr>
+					<tr><td colspan="3" class="norecords">{tr}Nothing currently tracked as in stock.{/tr}</td></tr>
 				{/foreach}
 			</tbody>
 		</table>

@@ -21,7 +21,7 @@ global $gBitSystem, $gBitSmarty, $gBitDb, $gBitThemes;
 $gBitSystem->verifyPackage( 'food' );
 $gBitSystem->verifyPermission( 'p_food_view' );
 
-// edit=y + update permission unlocks the per-row Clear button, the same switch as health's list_item.php; requested
+// edit=y + update permission unlocks the per-row quantity box, the same switch as health's list_item.php; requested
 // without permission it silently degrades to view-only rather than error, since it is a URL switch a viewer could
 // stumble onto.
 $editRequested = !empty( $_REQUEST['edit'] );
@@ -47,19 +47,6 @@ if( !empty( $_POST['save_qty'] ) && is_numeric( $_POST['save_qty'] ) ) {
 	}
 	$gBitSystem->verifyPermission( 'p_food_update' );
 	FoodComponent::storeStockQuantity( (int)$_POST['save_qty'], (string)( $_POST['qty'] ?? '' ) );
-	header( 'Location: '.FOOD_PKG_URL.'list_pantry.php'.( !empty( $_SERVER['QUERY_STRING'] ) ? '?'.$_SERVER['QUERY_STRING'] : '' ) );
-	die;
-}
-
-// Clear button — zero an item's REM when it was never recorded as used (stock that
-// never cleared through a meal). Goes through the xref helper, not raw SQL, so the
-// change keeps its history row.
-if( !empty( $_POST['clear_rem'] ) && is_numeric( $_POST['clear_rem'] ) ) {
-	$gBitSystem->verifyPermission( 'p_food_update' );
-	$clearId = (int)$_POST['clear_rem'];
-	if( $gBitDb->getOne( "SELECT COUNT(*) FROM `".BIT_DB_PREFIX."liberty_content` WHERE `content_id` = ? AND `content_type_guid` = 'foodcomponent'", [ $clearId ] ) ) {
-		LibertyContent::upsertXrefByContentId( $clearId, 'REM', [ 'xkey' => '0' ] );
-	}
 	header( 'Location: '.FOOD_PKG_URL.'list_pantry.php'.( !empty( $_SERVER['QUERY_STRING'] ) ? '?'.$_SERVER['QUERY_STRING'] : '' ) );
 	die;
 }

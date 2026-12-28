@@ -357,7 +357,7 @@ class FoodComponent extends LibertyContent {
 	/**
 	 * Set a component's Remaining stock from what was typed in the stock box: a count for a counted component,
 	 * grams or ml for any other. REM is stored in g/ml, so a count is multiplied by the portion weight. Only an
-	 * existing REM row is changed, through the xref helper like the pantry's Clear button.
+	 * existing REM row is changed, through the xref helper. A value of 0 takes the component out of the pantry.
 	 *
 	 * @param int    $pContentId  the component
 	 * @param string $pValue      a non-negative number, as typed
