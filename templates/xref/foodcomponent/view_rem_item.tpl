@@ -1,9 +1,8 @@
 {* Row view for a component's Remaining stock (REM). REM is always stored in g/ml; a counted component (its WT/VOL
    record has a "Counted as" note and a portion weight) is shown as a count with the weight beside it, as the pantry
-   list shows it. xrefProtected leaves the Edit icon and hides Archive and Delete: the stock record is corrected, never
-   archived or removed. *}
+   list shows it. REM is a LEVEL item (liberty item flags): the Edit icon stays and Archive and Delete are hidden, as the
+   stock record is corrected, never archived or removed. *}
 {strip}
-{assign var=xrefProtected value=true}
 {assign var=stockUnit value=$gContent->getStockUnit()}
 <td>{$xrefInfo.xref_title|escape}</td>
 <td>
