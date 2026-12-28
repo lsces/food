@@ -89,7 +89,7 @@ values need 2 decimal places (a whole-number round destroys the point of a fract
 
 Entirely separate axis from nutrition. Registered items:
 
-- **`WT`** (weight, grams) / **`VOL`** (volume, ml) — `multiple=-2`, genuinely mutually exclusive
+- **`WT`** (weight, grams) / **`VOL`** (volume, ml) — `EXCLUSIVE` (`multiple=4`), genuinely mutually exclusive
   (a component is weight-tracked *or* volume-tracked, never both — storing one evicts the other).
   Set by the importer from `food_info.csv`'s own `metric_serving_amount`/`unit` where that basis
   is real (not the assumed-100g curation fallback, which doesn't tell you weight vs volume). One

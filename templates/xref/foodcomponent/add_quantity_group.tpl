@@ -2,7 +2,7 @@
    The generic form listed every record type separately. Here a component is MEASURED either by weight or by
    volume - one choice, with its per-unit amount and the optional "Counted as" note - and its REMAINING stock is
    a separate entry. Choosing weight when volume is stored (or the other way round) replaces it: WT and VOL are
-   mutually exclusive records (multiple=-2), so saving one evicts the other. The old pack-size record (PCK, read
+   mutually exclusive records (EXCLUSIVE), so saving one evicts the other. The old pack-size record (PCK, read
    by nothing) and the retired component count record (SGL) are not offered. Posts back to liberty's
    add_xref.php (fAddXref) like every other add form. $xrefTypeList.list is the set of records that can still be
    added. *}

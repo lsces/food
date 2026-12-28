@@ -189,7 +189,7 @@ $xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,
 // foodmovement SGL/WT/VOL items below are the receipt LINES and are unchanged.
 // REDESIGNED 2026-08-21/22 (see Claude memory project_food_package_scoping's
 // "SGL/WT/VOL pantry-display redesign" entry for the full reasoning): WT/VOL stay
-// mutually exclusive between themselves (multiple=-2, a component is weight-tracked
+// mutually exclusive between themselves (multiple=4, EXCLUSIVE, a component is weight-tracked
 // or volume-tracked, never both), but SGL is no longer a competing third type —
 // changed to multiple=0, a genuinely independent flag that can coexist alongside
 // whichever of WT/VOL the component actually declares. Every component is now
@@ -200,8 +200,8 @@ $xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,
 // as an inert leftover rather than ripped out, nothing reads it.
 $xrefTypes[] = "INSERT INTO `{$X}liberty_xref_group` (`x_group`,`content_type_guid`,`title`,`sort_order`,`role_id`,`type_href`,`template`) VALUES ('quantity','foodcomponent','Quantity',1,3,'','quantity')";
 
-$xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,`x_group`,`cross_ref_title`,`multiple`,`role_id`,`cross_ref_href`,`template`,`data`) VALUES ('WT', 'foodcomponent','quantity','Weight per unit (g)',           -2,3,'','unit', NULL)";
-$xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,`x_group`,`cross_ref_title`,`multiple`,`role_id`,`cross_ref_href`,`template`,`data`) VALUES ('VOL','foodcomponent','quantity','Volume per unit (ml)',          -2,3,'','unit', NULL)";
+$xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,`x_group`,`cross_ref_title`,`multiple`,`role_id`,`cross_ref_href`,`template`,`data`) VALUES ('WT', 'foodcomponent','quantity','Weight per unit (g)',           4,3,'','unit', NULL)";
+$xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,`x_group`,`cross_ref_title`,`multiple`,`role_id`,`cross_ref_href`,`template`,`data`) VALUES ('VOL','foodcomponent','quantity','Volume per unit (ml)',          4,3,'','unit', NULL)";
 $xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,`x_group`,`cross_ref_title`,`multiple`,`role_id`,`cross_ref_href`,`template`,`data`) VALUES ('PCK','foodcomponent','quantity','Pack size',            0,3,'','value',NULL)";
 // REM's `xkey_ext` is a free-text note on the stock row. The reason a component needs a look (the
 // importer's curation notes) lives in `data` on liberty_content, not on REM.

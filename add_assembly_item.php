@@ -56,7 +56,7 @@ if( !empty( $_REQUEST['fAddComponent'] ) ) {
 			die;
 		}
 
-		// WT/VOL are registered multiple=-2 (mutually exclusive) on
+		// WT/VOL are registered EXCLUSIVE (mutually exclusive) on
 		// foodcomponent's quantity group, so at most one can ever be set on a
 		// real component - lookupXrefByItem()'s FIRST 1 is safe either way.
 		$baseRow = LibertyContent::lookupXrefByItem( $compId, [ 'WT', 'VOL' ], 'foodcomponent' );
