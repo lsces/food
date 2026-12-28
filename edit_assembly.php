@@ -16,6 +16,7 @@ namespace Bitweaver\Food;
 use Bitweaver\KernelTools;
 use Bitweaver\HttpStatusCodes;
 use Bitweaver\Liberty\LibertyContent;
+use Bitweaver\Liberty\LibertyInlineSave;
 
 require_once '../kernel/includes/setup_inc.php';
 
@@ -60,10 +61,33 @@ if( !empty( $_REQUEST['remove_xref_id'] ) ) {
 	// FoodAssembly::updateItem()), same "actual delta, not nominal" accuracy
 	// removeItem()/expunge() rely on. Mirrors edit_movement.php's identical
 	// update_xref_id branch/convention.
+	// A quantity of 0 is a removal, the same as the Remove icon (so it needs the expunge permission and restocks the
+	// same way). Posted by script (LibertyInlineSave.js) the answer is JSON for the row, not a redirect.
 	$newQty = trim( $_REQUEST['new_quantity'] ?? '' );
-	if( !is_numeric( $newQty ) || (float)$newQty <= 0 ) {
-		$errors['quantity'] = KernelTools::tra( 'Quantity must be a positive number.' );
-	} elseif( $gContent->updateItem( (int)$_REQUEST['update_xref_id'], (float)$newQty ) ) {
+	$xrefId = (int)$_REQUEST['update_xref_id'];
+	$valid  = is_numeric( $newQty ) && (float)$newQty >= 0;
+	if( LibertyInlineSave::wants() ) {
+		if( !$valid ) {
+			LibertyInlineSave::reply( false, null, false, KernelTools::tra( 'Enter a quantity, 0 or more.' ) );
+		}
+		if( (float)$newQty == 0.0 ) {
+			if( !$gContent->hasExpungePermission() ) {
+				LibertyInlineSave::reply( false, null, false, KernelTools::tra( 'You may not remove lines.' ) );
+			}
+			$done = $gContent->removeItem( $xrefId );
+			LibertyInlineSave::reply( $done, null, $done, $done ? '' : KernelTools::tra( 'Failed to remove line.' ) );
+		}
+		$done = $gContent->updateItem( $xrefId, (float)$newQty );
+		LibertyInlineSave::reply( $done, $done ? (string)(float)$newQty : null, false, $done ? '' : KernelTools::tra( 'Failed to update line.' ) );
+	}
+	if( $valid && (float)$newQty == 0.0 ) {
+		$gContent->verifyExpungePermission();
+		$gContent->removeItem( $xrefId );
+		header( 'Location: '.FOOD_PKG_URL.'edit_assembly.php?content_id='.$gContent->mContentId );
+		die;
+	} elseif( !$valid ) {
+		$errors['quantity'] = KernelTools::tra( 'Quantity must be a number, 0 or more.' );
+	} elseif( $gContent->updateItem( $xrefId, (float)$newQty ) ) {
 		header( 'Location: '.FOOD_PKG_URL.'edit_assembly.php?content_id='.$gContent->mContentId );
 		die;
 	} else {
@@ -229,5 +253,6 @@ $gBitSmarty->assign( 'errors',        $errors );
 $gBitSmarty->assign( 'secondTakeDone', !empty( $_REQUEST['second_take_done'] ) );
 
 $gBitThemes->loadJavascript( KERNEL_PKG_PATH.'scripts/BitComponentTypeahead.js', true );
+$gBitThemes->loadJavascript( LIBERTY_PKG_PATH.'scripts/LibertyInlineSave.js', true );
 
 $gBitSystem->display( 'bitpackage:food/edit_assembly.tpl', KernelTools::tra( 'Edit' ).' '.FoodAssembly::mealTypeLabel( $mealType ?? '' ), [ 'display_mode' => 'edit' ] );

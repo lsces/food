@@ -76,7 +76,7 @@
 					<tr>
 						<td><a href="{$l.component_display_url|escape}">{$l.component_title|escape}</a></td>
 						<td>
-							{form id="qty-{$l.xref_id}" ipackage="food" ifile="edit_movement.php" class="form-inline" style="display:inline"}
+							{form id="qty-{$l.xref_id}" ipackage="food" ifile="edit_movement.php" class="form-inline" style="display:inline" data-inline-save="1"}
 								<input type="hidden" name="content_id" value="{$gContent->mContentId}" />
 								<input type="hidden" name="update_xref_id" value="{$l.xref_id}" />
 								<input type="text" class="form-control input-sm" name="new_quantity" value="{$l.quantity|escape}" style="width:5em;display:inline-block" />

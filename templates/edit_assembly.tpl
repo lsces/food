@@ -59,7 +59,7 @@
 				<tr>
 					<td><a href="{$i.component_display_url|escape}">{$i.component_title|escape}</a></td>
 					<td>
-						{form id="qty-{$i.xref_id}" ipackage="food" ifile="edit_assembly.php" class="form-inline" style="display:inline"}
+						{form id="qty-{$i.xref_id}" ipackage="food" ifile="edit_assembly.php" class="form-inline" style="display:inline" data-inline-save="1"}
 							<input type="hidden" name="content_id" value="{$gContent->mContentId}" />
 							<input type="hidden" name="update_xref_id" value="{$i.xref_id}" />
 							<input type="text" class="form-control input-sm" name="new_quantity" value="{$i.quantity|escape}" style="width:5em;display:inline-block" />
