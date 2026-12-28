@@ -11,11 +11,12 @@ namespace Bitweaver\Food;
 
 use Bitweaver\BitBase;
 use Bitweaver\Liberty\LibertyContent;
+use Bitweaver\Liberty\LibertyInlineSave;
 use Bitweaver\Liberty\LibertyXref;
 
 require_once '../kernel/includes/setup_inc.php';
 
-global $gBitSystem, $gBitSmarty, $gBitDb;
+global $gBitSystem, $gBitSmarty, $gBitDb, $gBitThemes;
 
 $gBitSystem->verifyPackage( 'food' );
 $gBitSystem->verifyPermission( 'p_food_view' );
@@ -30,7 +31,20 @@ $editMode      = $editRequested && $canEditMode;
 // Quantity box (edit mode): one row's stock set from what was typed, in the units the list shows (a count for a
 // counted item, g/ml otherwise); FoodComponent::storeStockQuantity() converts a count to g/ml. A value that is not a
 // non-negative number is ignored (the box also carries a pattern, so the browser refuses it first).
+// Posted by script (LibertyInlineSave.js) the answer is JSON for the row; posted plainly it redirects as before. A
+// value of 0 takes the item out of the pantry, so the row goes.
 if( !empty( $_POST['save_qty'] ) && is_numeric( $_POST['save_qty'] ) ) {
+	if( LibertyInlineSave::wants() ) {
+		if( !$gBitUser->hasPermission( 'p_food_update' ) ) {
+			LibertyInlineSave::reply( false, null, false, 'You may not change stock.' );
+		}
+		$saved = FoodComponent::storeStockQuantity( (int)$_POST['save_qty'], (string)( $_POST['qty'] ?? '' ) );
+		$shown = FoodComponent::stockDisplayFor( (int)$_POST['save_qty'] );
+		if( !$saved ) {
+			LibertyInlineSave::reply( false, null, false, 'Not saved: enter a number, 0 or more.' );
+		}
+		LibertyInlineSave::reply( true, $shown, $shown !== null && (float)$shown <= 0, '' );
+	}
 	$gBitSystem->verifyPermission( 'p_food_update' );
 	FoodComponent::storeStockQuantity( (int)$_POST['save_qty'], (string)( $_POST['qty'] ?? '' ) );
 	header( 'Location: '.FOOD_PKG_URL.'list_pantry.php'.( !empty( $_SERVER['QUERY_STRING'] ) ? '?'.$_SERVER['QUERY_STRING'] : '' ) );
@@ -135,6 +149,7 @@ if( $supId )        $listHash['listInfo']['parameters']['sup']  = $supId;
 if( $editMode )     $listHash['listInfo']['parameters']['edit'] = 'y';
 BitBase::postGetList( $listHash );
 
+$gBitThemes->loadJavascript( LIBERTY_PKG_PATH.'scripts/LibertyInlineSave.js', true );
 $gBitSmarty->assign( 'pantryList', $rows );
 $gBitSmarty->assign( 'canEditMode',   $canEditMode );
 $gBitSmarty->assign( 'editRequested', $editRequested );

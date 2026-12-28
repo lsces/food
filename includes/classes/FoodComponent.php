@@ -377,6 +377,23 @@ class FoodComponent extends LibertyContent {
 	}
 
 	/**
+	 * A component's Remaining stock as the pantry shows it: a count (one decimal, trailing .0 dropped) for a counted
+	 * component, g/ml as stored for any other. Null when there is no REM row.
+	 */
+	public static function stockDisplayFor( int $pContentId ): ?string {
+		$rem = LibertyContent::lookupXrefByItem( $pContentId, 'REM', FOODCOMPONENT_CONTENT_TYPE_GUID );
+		if( !$rem || !is_numeric( $rem['xkey'] ?? null ) ) {
+			return null;
+		}
+		$unit = self::stockUnitFor( $pContentId );
+		if( !$unit['counted'] ) {
+			return (string)(float)$rem['xkey'];
+		}
+		$count = number_format( (float)$rem['xkey'] / $unit['portion'], 1, '.', '' );
+		return str_ends_with( $count, '.0' ) ? substr( $count, 0, -2 ) : $count;
+	}
+
+	/**
 	 * @param  array $pParamHash  Must contain 'content_id'; used to build the URL.
 	 * @return string
 	 */
