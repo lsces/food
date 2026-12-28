@@ -1,7 +1,7 @@
 <?php
 /**
  * Add a single ingredient line to a FoodAssembly (meal instance). Mirrors
- * stock/add_movement_component.php closely — same title-lookup-or-create-new flow,
+ * stock's inline component add closely — same title-lookup-or-create-new flow,
  * same typeahead search — but simpler: no item-type choice (the meal's own type,
  * from getMealType(), is fixed) and no xkey_ext/note fields (not meaningful here).
  *

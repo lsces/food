@@ -141,7 +141,7 @@ Entirely separate axis from nutrition. Registered items:
 
 The shops Food offers are the businesses marked with the entry `FOOD` of the `food` list (a `list` item on `contactbusiness`, seeded by
 this package's schema). `FoodComponent::listShops()` returns them and every shop drop-down uses it (`list_pantry.php`, `list_components.php`,
-`add_supplier.php`, `edit_movement.php`, the `food_info` importer). A new shop is a business contact with that mark added
+the Supplier tab's add form, `edit_movement.php`, the `food_info` importer). A new shop is a business contact with that mark added
 from its Contact Lists tab; nothing else needs registering. Requires liberty 5.1.6 and contact.
 
 ### Supplier (`supplier` xref group)
@@ -158,14 +158,10 @@ maker's own supplier row, and a barcode already held by any other live row is re
 is `FoodComponent::barcodeError()`, run from `FoodComponent::storeXref()`, so Add Supplier and the generic add and edit row pages
 all get it; an importer writing through `LibertyXref` directly is not checked.
 
-**`add_supplier.php`** bypasses `liberty/add_xref.php` entirely and writes the xref directly via
-`storeXref()` — the generic add-xref form has no way to set an `xref` (linked-content) field at
-all, for any package (see `liberty/MANUAL.md`'s "add_xref.php has no xref field" section for the
-full picture and why this is a deliberate, closed design decision rather than an open gap — every
-package needing this builds its own small `add_X.php`, mirroring `stock/add_supplier.php`'s own
-version of the same workaround). Plain `<select>` dropdown here rather than a JS typeahead —
-Food's shop list is deliberately small (the businesses marked with the `food` list entry `FOOD`), a
-dropdown is the better fit while it stays that size.
+**Add supplier** is liberty's add dialog with a supplier-only form (`templates/xref/foodcomponent/add_sup_group.tpl`; the group template `sup`),
+and `FoodComponent::xrefAddInDialog()` says that form fits the dialog. The supplier is picked with liberty's link picker: `FoodComponent::enrichXrefDisplay()`
+gives it the contact lookup (`list=food`, the shops). `edit_sup_fields.tpl` holds the same fields for editing a row, and `FoodComponent::storeXref()`
+refuses a supplier row with no supplier and runs the barcode check.
 
 `foodMatchSupplier()` (in the `food_info` importer) resolves Samsung's bracketed supplier suffix
 in the title (`"Ice cream sandwich (Gelatelli)"`) to a real `SUP` xref via an explicit-alias table

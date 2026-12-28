@@ -210,7 +210,7 @@ $xrefItems[] = "INSERT INTO `{$X}liberty_xref_item` (`item`,`content_type_guid`,
 // ── supplier group, its own tab (sort_order=2, right after quantity) — corrects the
 // 2026-08-17 decision to cram SUP into the quantity group ("cheating"), mirroring
 // Stock's own dedicated 'supplier' group instead (see stock/admin/schema_inc.php +
-// add_supplier.php + templates/xref/stockcomponent/view_sup_group.tpl, the proven real
+// templates/xref/stockcomponent/view_sup_group.tpl, the proven real
 // pattern this is copied from). Group-level template='sup' — a custom group template
 // (xref/foodcomponent/view_sup_group.tpl), not the generic list_xref.tpl, same reason Stock's isn't
 // generic either: a supplier row needs its own Supplier/Price/Note columns, not the
