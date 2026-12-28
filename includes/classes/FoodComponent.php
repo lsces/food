@@ -165,10 +165,35 @@ class FoodComponent extends LibertyContent {
 	 * @param array &$pParamHash see LibertyXref::verify()
 	 * @return bool true on success
 	 */
+	/**
+	 * A supplier row links to a shop: say where liberty's link picker searches for one (the businesses holding the food list entry).
+	 */
+	public function enrichXrefDisplay( array &$pXrefInfo ): void {
+		parent::enrichXrefDisplay( $pXrefInfo );
+		if( ( $pXrefInfo['template'] ?? '' ) === 'sup' ) {
+			$pXrefInfo['lookup'] = [
+				'url'    => CONTACT_PKG_URL.'includes/lookup_contact.php',
+				'params' => [ 'list' => 'food' ],
+				'label'  => 'Supplier',
+				'help'   => 'A shop in the food supplier list. Not listed yet? Add it as a business Contact first, with the food list entry.',
+			];
+		}
+	}
+
+	/** The supplier group's own add form (add_sup_group.tpl) is a plain form, so the add dialog can show it. */
+	public function xrefAddInDialog( ?string $pTemplate = null ): bool {
+		return $pTemplate === 'sup';
+	}
+
 	public function storeXref( &$pParamHash ): bool {
 		$item = (string)( $pParamHash['item'] ?? '' );
 		if( $item === '' && BitBase::verifyId( $pParamHash['xref_id'] ?? null ) ) {
 			$item = (string)$this->mDb->getOne( "SELECT `item` FROM `".BIT_DB_PREFIX."liberty_xref` WHERE `xref_id` = ?", [ (int)$pParamHash['xref_id'] ] );
+		}
+		if( $item === 'SUP' && !self::verifyId( $pParamHash['xref'] ?? 0 ) && !self::verifyId( $pParamHash['xref_id'] ?? 0 ) ) {
+			// a new supplier row without a supplier means nothing, whichever page or dialog it came from
+			$this->mErrors['supplier'] = KernelTools::tra( 'Please select a supplier.' );
+			return false;
 		}
 		if( $item === 'SUP' && isset( $pParamHash['xkey'] ) ) {
 			$code = trim( (string)$pParamHash['xkey'] );

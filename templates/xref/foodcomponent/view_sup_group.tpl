@@ -27,8 +27,9 @@
 	</table>
 </div>
 {if $allow_add && $gContent->isValid() && $gContent->hasUpdatePermission() && !$isHistory}
-	<div>
-		{smartlink ititle="Add supplier" ipackage="food" ifile="add_supplier.php" biticon="list-add" content_id=$gContent->mInfo.content_id}
+	{include file="bitpackage:liberty/xref/inline_script.tpl"}
+	<div data-xref-add="1">
+		{smartlink ititle="Add supplier" ipackage="liberty" ifile="add_xref.php" biticon="list-add" content_id=$gContent->mInfo.content_id group=$xrefGroup->mSortOrder}
 	</div>
 {/if}
 {/legend}
